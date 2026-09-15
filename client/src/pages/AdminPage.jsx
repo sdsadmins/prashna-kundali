@@ -150,6 +150,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
   const [loading, setLoading] = useState(true);
   const [selectedCalc, setSelectedCalc] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState(null);
   const [activeTab, setActiveTab] = useState('all');
 
   const fetchList = async (p = 1, mode = activeTab) => {
@@ -203,16 +204,23 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
 
   const handleRowClick = async (id) => {
     setDetailLoading(true);
+    setDetailError(null);
     try {
       const res = await fetch(`/api/admin/calculations?id=${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setSelectedCalc(data.calculation);
+      } else {
+        setDetailError(data.error || `Server error (${res.status})`);
       }
     } catch {
-      console.error('Failed to fetch calculation detail');
+      setDetailError(lang === 'mr' ? 'नेटवर्क त्रुटी' : 'Network error');
     } finally {
       setDetailLoading(false);
     }
@@ -278,6 +286,13 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
           </button>
         ))}
       </div>
+
+      {detailError && (
+        <div className="mb-4 px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-center justify-between gap-3">
+          <span>{lang === 'mr' ? 'तपशील लोड करता आले नाहीत' : 'Could not load details'}: {detailError}</span>
+          <button onClick={() => setDetailError(null)} className="text-red-400/60 hover:text-red-400 cursor-pointer">&#10005;</button>
+        </div>
+      )}
 
       {loading ? (
         <div className="text-center text-white/30 py-12">Loading...</div>

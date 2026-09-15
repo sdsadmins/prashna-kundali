@@ -1,7 +1,15 @@
 /**
  * Neon Postgres connection utility for serverless environments
  */
-const { neon } = require('@neondatabase/serverless');
+const { neon, neonConfig } = require('@neondatabase/serverless');
+
+const QUERY_TIMEOUT_MS = 8000;
+
+// Give every query its own timeout signal. A single shared
+// AbortSignal.timeout() fires once and stays aborted, which on a warm
+// serverless instance made every query after the first 8 seconds fail.
+neonConfig.fetchFunction = (url, init = {}) =>
+  fetch(url, { ...init, signal: AbortSignal.timeout(QUERY_TIMEOUT_MS) });
 
 let sql = null;
 
@@ -13,7 +21,7 @@ function getDb() {
     throw new Error('DATABASE_URL environment variable is not set');
   }
 
-  sql = neon(uri, { fetchOptions: { signal: AbortSignal.timeout(8000) } });
+  sql = neon(uri);
   return sql;
 }
 
