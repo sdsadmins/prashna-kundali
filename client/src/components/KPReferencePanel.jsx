@@ -95,7 +95,7 @@ function SubTableView({ lang }) {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    fetch('/api/kp-subtable')
+    fetch(__API_BASE__ + '/api/kp-subtable')
       .then(r => r.json())
       .then(d => { if (d.success) setSubs(d.subs); })
       .catch(() => {});

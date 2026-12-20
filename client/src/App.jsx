@@ -86,7 +86,7 @@ function AppContent() {
     setResult(null);
 
     try {
-      const res = await fetch('/api/calculate', {
+      const res = await fetch(__API_BASE__ + '/api/calculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -208,6 +208,11 @@ function AppContent() {
               )}
             </div>
             <LanguageToggle />
+            {__API_BASE__ && (
+              <a href="/" className="text-white/30 hover:text-gold/70 text-xs transition-colors">
+                {lang === 'mr' ? 'कुंडली' : 'Kundali'}
+              </a>
+            )}
             <Link
               to="/admin"
               className="text-white/30 hover:text-gold/70 text-xs transition-colors"
@@ -369,7 +374,7 @@ function PrashnaPage() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={__API_BASE__ || undefined}>
       <I18nProvider>
         <Routes>
           <Route path="/" element={<PrashnaPage />} />

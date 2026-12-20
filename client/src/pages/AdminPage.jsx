@@ -20,7 +20,7 @@ function LoginForm({ onLogin }) {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/login', {
+      const res = await fetch(__API_BASE__ + '/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
@@ -157,7 +157,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
     setLoading(true);
     try {
       const modeParam = mode !== 'all' ? `&mode=${mode}` : '';
-      const res = await fetch(`/api/admin/calculations?page=${p}&limit=20${modeParam}`, {
+      const res = await fetch(`${__API_BASE__}/api/admin/calculations?page=${p}&limit=20${modeParam}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -188,7 +188,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
     const msg = lang === 'mr' ? 'ही गणना हटवायची?' : 'Delete this calculation?';
     if (!window.confirm(msg)) return;
     try {
-      const res = await fetch(`/api/admin/calculations?id=${id}`, {
+      const res = await fetch(`${__API_BASE__}/api/admin/calculations?id=${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -206,7 +206,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
     setDetailLoading(true);
     setDetailError(null);
     try {
-      const res = await fetch(`/api/admin/calculations?id=${id}`, {
+      const res = await fetch(`${__API_BASE__}/api/admin/calculations?id=${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) {

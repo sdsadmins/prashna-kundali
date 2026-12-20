@@ -23,7 +23,7 @@ export default function VerificationPanel({ chartData, timestamp, location }) {
       try {
         const dt = new Date(timestamp).toISOString().replace('Z', '+05:30');
         const res = await fetch(
-          `/api/prokerala?latitude=${location.latitude}&longitude=${location.longitude}&datetime=${encodeURIComponent(dt)}`
+          `${__API_BASE__}/api/prokerala?latitude=${location.latitude}&longitude=${location.longitude}&datetime=${encodeURIComponent(dt)}`
         );
         const data = await res.json();
         setProkeralaData(data);

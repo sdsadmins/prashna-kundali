@@ -24,7 +24,7 @@ export default function LiveLagnaBar({ location }) {
     if (!location) return;
     try {
       const res = await fetch(
-        `/api/lagna-status?latitude=${location.latitude}&longitude=${location.longitude}`
+        `${__API_BASE__}/api/lagna-status?latitude=${location.latitude}&longitude=${location.longitude}`
       );
       const data = await res.json();
       if (data.success) {
