@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import { tr, dateLocale } from '../i18n/tr';
+import { kpText } from '../i18n/kpText';
 
 const PLANET_NAMES = {
   en: { sun: 'Sun', moon: 'Moon', mars: 'Mars', mercury: 'Mercury', jupiter: 'Jupiter', venus: 'Venus', saturn: 'Saturn', rahu: 'Rahu', ketu: 'Ketu' },
@@ -229,7 +230,7 @@ export default function KPResultPanel({ result }) {
               </div>
               <div className={`${eventType === 'period' ? 'text-2xl' : 'text-3xl'} font-bold text-white`}>
                 {formatDate(predictedDate, lang)}
-                {prediction?.dayName && <span className="text-xl text-white/60 ml-2">({prediction.dayName})</span>}
+                {prediction?.dayName && <span className="text-xl text-white/60 ml-2">({kpText(lang, prediction.dayName)})</span>}
               </div>
               <div className="text-white/40 text-xs mt-2">{confidenceLabel(prediction)}</div>
               {prediction?.confidencePct && (
@@ -345,7 +346,7 @@ export default function KPResultPanel({ result }) {
               </div>
               <div className="text-2xl font-bold text-white">
                 {formatDate(predictedDate, lang)}
-                {prediction?.dayName && <span className="text-lg text-white/60 ml-2">({prediction.dayName})</span>}
+                {prediction?.dayName && <span className="text-lg text-white/60 ml-2">({kpText(lang, prediction.dayName)})</span>}
               </div>
               <div className="text-white/40 text-xs mt-1">{confidenceLabel(prediction)}</div>
               {prediction?.confidencePct && (
@@ -428,7 +429,7 @@ export default function KPResultPanel({ result }) {
               </span>
               <span>
                 {tr(lang, '11th cusp sign', '११वी राशी', '११वीं राशि')}:{' '}
-                <span className="text-white/70">{rs.eleventhCuspSign.sign}</span>{' '}
+                <span className="text-white/70">{kpText(lang, rs.eleventhCuspSign.sign)}</span>{' '}
                 ({fruitLabel[lang] || fruitLabel.en})
               </span>
             </div>
@@ -501,7 +502,7 @@ export default function KPResultPanel({ result }) {
                       <div>
                         <div className="text-white/50 text-[10px] uppercase tracking-wider">{tr(lang, 'Moon + Day Lord → Day', 'चंद्र + वारनाथ → दिवस', 'चंद्र + वार स्वामी → दिन')}</div>
                         {(parts?.moonDay || prediction.dayName) && (
-                          <div className="text-white/30 text-[10px]">{parts?.moonDay || prediction.dayName}</div>
+                          <div className="text-white/30 text-[10px]">{kpText(lang, parts?.moonDay || prediction.dayName)}</div>
                         )}
                       </div>
                       <div className="text-blue-400/80 text-sm font-medium">
@@ -571,7 +572,7 @@ export default function KPResultPanel({ result }) {
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-white/40 text-xs">{tr(lang, 'Best Dasha Period', 'सर्वोत्तम दशा काळ', 'सर्वोत्तम दशा काल')}</div>
-                      <div className="text-white/30 text-[10px]">{timing.dashaTiming.best.description}</div>
+                      <div className="text-white/30 text-[10px]">{kpText(lang, timing.dashaTiming.best.description)}</div>
                     </div>
                     <div className="text-right">
                       <div className="text-purple-400/70 text-xs font-medium">{formatDateShort(timing.dashaTiming.best.date, lang)}</div>
@@ -608,7 +609,7 @@ export default function KPResultPanel({ result }) {
                         <div key={i} className="relative rounded overflow-hidden">
                           {pct !== null && <div className={`absolute inset-0 ${barColor}`} style={{ width: `${pct}%` }} />}
                           <div className="relative flex justify-between items-center gap-2 text-xs px-2 py-1">
-                            <div className="text-white/40 flex-1 truncate" title={pd.description}>{pd.description}</div>
+                            <div className="text-white/40 flex-1 truncate" title={kpText(lang, pd.description)}>{kpText(lang, pd.description)}</div>
                             <div className="flex items-center gap-2 flex-shrink-0">
                               {pd.speedAligned && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-medium" title={tr(lang, 'Aligned with speed of realization', 'घटनेच्या वेगाशी संरेखित', 'घटना की गति से संरेखित')}>
@@ -651,9 +652,9 @@ export default function KPResultPanel({ result }) {
         </h3>
         <div className="grid grid-cols-2 gap-2 text-sm">
           <div className="text-white/40">{tr(lang, 'Sign', 'राशी', 'राशि')}</div>
-          <div className="text-white">{subEntry.sign} ({pName(subEntry.signLord, lang)})</div>
+          <div className="text-white">{kpText(lang, subEntry.sign)} ({pName(subEntry.signLord, lang)})</div>
           <div className="text-white/40">{tr(lang, 'Star', 'नक्षत्र', 'नक्षत्र')}</div>
-          <div className="text-white">{subEntry.nakshatra} ({pName(subEntry.starLord, lang)})</div>
+          <div className="text-white">{kpText(lang, subEntry.nakshatra)} ({pName(subEntry.starLord, lang)})</div>
           <div className="text-white/40">{tr(lang, 'Sub Lord', 'उप-स्वामी', 'उप स्वामी')}</div>
           <div className="text-white">{pName(subEntry.subLord, lang)}</div>
           <div className="text-white/40">{tr(lang, 'Degree', 'अंश', 'अंश')}</div>
@@ -700,7 +701,7 @@ export default function KPResultPanel({ result }) {
           <div className="mt-3 space-y-1">
             {yesNo.reasoning.map((r, i) => (
               <div key={i} className={`text-xs ${r.startsWith('VERDICT') ? v.text + ' font-bold' : r.startsWith('WARNING') ? 'text-yellow-400/80' : 'text-white/60'}`}>
-                {r}
+                {kpText(lang, r)}
               </div>
             ))}
           </div>
@@ -715,7 +716,7 @@ export default function KPResultPanel({ result }) {
         <div className="space-y-2">
           {Object.entries(rulingPlanets.components).map(([key, comp]) => (
             <div key={key} className="flex justify-between text-sm">
-              <span className="text-white/50">{comp.source}</span>
+              <span className="text-white/50">{kpText(lang, comp.source)}</span>
               <span className={`font-medium ${rulingPlanets.rejected.some(r => r.planet === comp.planet) ? 'text-red-400/60 line-through' : 'text-white'}`}>
                 {pName(comp.planet, lang)}
               </span>
@@ -724,7 +725,7 @@ export default function KPResultPanel({ result }) {
         </div>
         {rulingPlanets.rejected.length > 0 && (
           <div className="mt-2 text-xs text-red-400/60">
-            {tr(lang, 'Rejected:', 'वगळले:', 'छोड़े गए:')} {rulingPlanets.rejected.map(r => `${pName(r.planet, lang)} (${r.reason})`).join(', ')}
+            {tr(lang, 'Rejected:', 'वगळले:', 'छोड़े गए:')} {rulingPlanets.rejected.map(r => `${pName(r.planet, lang)} (${kpText(lang, r.reason)})`).join(', ')}
           </div>
         )}
         <div className="mt-2 pt-2 border-t border-white/10 text-xs text-emerald-400/70">
@@ -794,8 +795,8 @@ export default function KPResultPanel({ result }) {
                     <td className="py-1 text-white font-medium">
                       {pName(key, lang)} {p.isRetrograde ? <span className="text-red-400 text-[10px]">R</span> : ''}
                     </td>
-                    <td className="py-1 text-white/70">{p.sign}</td>
-                    <td className="py-1 text-white/70">{p.nakshatra}</td>
+                    <td className="py-1 text-white/70">{kpText(lang, p.sign)}</td>
+                    <td className="py-1 text-white/70">{kpText(lang, p.nakshatra)}</td>
                     <td className="py-1 text-white/70">{pName(p.subLord, lang)}</td>
                     <td className="py-1 text-white/50">{p.degreeInSign}</td>
                   </tr>

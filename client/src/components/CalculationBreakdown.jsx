@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n/useI18n';
 import { tr } from '../i18n/tr';
+import { kpText } from '../i18n/kpText';
 
 export default function CalculationBreakdown({ calculation, rulingPlanets }) {
   const { t, lang } = useI18n();
@@ -37,7 +38,7 @@ export default function CalculationBreakdown({ calculation, rulingPlanets }) {
               <span className="text-white/30">→</span>
               {rp.skipped ? (
                 <span className="text-red-400/70 text-xs">
-                  {t('skipped')} ({rp.skipReason})
+                  {t('skipped')} ({kpText(lang, rp.skipReason)})
                 </span>
               ) : (
                 <span className="text-gold font-mono font-bold">{t('ank')} = {rp.ank}</span>
