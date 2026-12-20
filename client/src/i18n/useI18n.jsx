@@ -6,7 +6,19 @@ const locales = { en, mr };
 const I18nContext = createContext();
 
 export function I18nProvider({ children }) {
-  const [lang, setLang] = useState('en');
+  // Language comes from ?lang= (set by the Kundali site's Prashna tab), then the last choice, then English.
+  const [lang, setLangState] = useState(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('lang');
+    const pick = locales[fromUrl] ? fromUrl : localStorage.getItem('pk.lang');
+    return locales[pick] ? pick : 'en';
+  });
+  const setLang = (next) => {
+    setLangState((cur) => {
+      const value = typeof next === 'function' ? next(cur) : next;
+      localStorage.setItem('pk.lang', value);
+      return value;
+    });
+  };
 
   const t = (key) => locales[lang][key] || key;
   const toggleLang = () => setLang((l) => (l === 'en' ? 'mr' : 'en'));
