@@ -3,6 +3,7 @@ const { calculateChart, calculateLagnaChangeTiming } = require('../server/servic
 const { calculateRulingPlanets } = require('../server/services/rulingPlanets');
 const { calculateAnswer } = require('../server/services/ankShastra');
 const { PLANETS } = require('../server/data/constants');
+const { hiOf } = require('../server/data/hiNames');
 const { getSignFromDegree, getNakshatraFromDegree } = require('../server/services/nakshatra');
 const { saveCalculation, initDb } = require('../server/services/db');
 const { calculateKPHorary } = require('../server/services/kpHorary');
@@ -139,9 +140,11 @@ module.exports = async (req, res) => {
         label: rp.label,
         slotEn: rp.slotEn,
         slotMr: rp.slotMr,
+        slotHi: rp.slotHi,
         planetKey: rp.planetKey,
         planetEn: rp.planet.en,
         planetMr: rp.planet.mr,
+        planetHi: hiOf(rp.planet),
         ank: rp.ank,
         skipped: rp.skipped,
         skipReason: rp.skipReason,

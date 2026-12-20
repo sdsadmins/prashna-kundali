@@ -1,3 +1,4 @@
+const { hiOf } = require('../data/hiNames');
 /**
  * Ank Shastra calculation engine
  * Takes ruling planets and number of options, returns the answer
@@ -7,6 +8,11 @@ function getOrdinalEn(n) {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+function getOrdinalHi(n) {
+  const map = { 1: 'पहला', 2: 'दूसरा', 3: 'तीसरा', 4: 'चौथा', 5: 'पाँचवाँ', 6: 'छठा', 7: 'सातवाँ', 8: 'आठवाँ', 9: 'नौवाँ', 10: 'दसवाँ', 11: 'ग्यारहवाँ', 12: 'बारहवाँ' };
+  return map[n] || `${n}वाँ`;
 }
 
 function getOrdinalMr(n) {
@@ -91,8 +97,10 @@ function calculateAnswer(rulingPlanets, optionsCount) {
       label: rp.label,
       slotEn: rp.slotEn,
       slotMr: rp.slotMr,
+      slotHi: rp.slotHi,
       planetEn: rp.planet.en,
       planetMr: rp.planet.mr,
+      planetHi: hiOf(rp.planet),
       ank: rp.ank,
       skipped: rp.skipped,
       skipReason: rp.skipReason,
@@ -101,6 +109,7 @@ function calculateAnswer(rulingPlanets, optionsCount) {
     if (rp.isRahuKetu && !rp.skipped) {
       step.note = `${rp.planet.en} in ${rp.rahuKetuResolution.sign.en} → lord ${rp.rahuKetuResolution.signLord}`;
       step.noteMr = `${rp.planet.mr} ${rp.rahuKetuResolution.sign.mr} मध्ये → स्वामी ${rp.rahuKetuResolution.signLord}`;
+      step.noteHi = `${hiOf(rp.planet)} ${hiOf(rp.rahuKetuResolution.sign)} में → स्वामी ${rp.rahuKetuResolution.signLord}`;
     }
 
     steps.push(step);
@@ -140,6 +149,9 @@ function calculateAnswer(rulingPlanets, optionsCount) {
       mr: remainder === 0
         ? `${dividend} ÷ ${optionsCount} = ${quotient}, बाकी = ० → शेवटची पसंती (${optionsCount})`
         : `${dividend} ÷ ${optionsCount} = ${quotient}, बाकी = ${remainder} → ${getOrdinalMr(remainder)} पसंती`,
+      hi: remainder === 0
+        ? `${dividend} ÷ ${optionsCount} = ${quotient}, शेष = 0 → अंतिम विकल्प (${optionsCount})`
+        : `${dividend} ÷ ${optionsCount} = ${quotient}, शेष = ${remainder} → ${getOrdinalHi(remainder)} विकल्प`,
     },
   };
 }

@@ -1,77 +1,78 @@
 import { useState, useEffect } from 'react';
 import { useI18n } from '../i18n/useI18n';
+import { tr, loc, hiName } from '../i18n/tr';
 
 const PLANET_NAMES = {
-  sun: { en: 'Sun', mr: 'रवी' },
-  moon: { en: 'Moon', mr: 'चंद्र' },
-  mars: { en: 'Mars', mr: 'मंगळ' },
-  mercury: { en: 'Mercury', mr: 'बुध' },
-  jupiter: { en: 'Jupiter', mr: 'गुरू' },
-  venus: { en: 'Venus', mr: 'शुक्र' },
-  saturn: { en: 'Saturn', mr: 'शनी' },
-  rahu: { en: 'Rahu', mr: 'राहू' },
-  ketu: { en: 'Ketu', mr: 'केतू' },
+  sun: { en: 'Sun', mr: 'रवी', hi: 'सूर्य' },
+  moon: { en: 'Moon', mr: 'चंद्र', hi: 'चंद्र' },
+  mars: { en: 'Mars', mr: 'मंगळ', hi: 'मंगल' },
+  mercury: { en: 'Mercury', mr: 'बुध', hi: 'बुध' },
+  jupiter: { en: 'Jupiter', mr: 'गुरू', hi: 'गुरु' },
+  venus: { en: 'Venus', mr: 'शुक्र', hi: 'शुक्र' },
+  saturn: { en: 'Saturn', mr: 'शनी', hi: 'शनि' },
+  rahu: { en: 'Rahu', mr: 'राहू', hi: 'राहु' },
+  ketu: { en: 'Ketu', mr: 'केतू', hi: 'केतु' },
 };
 
 const RASHI_LORDS = [
-  { en: 'Aries', mr: 'मेष', lord: 'mars' },
-  { en: 'Taurus', mr: 'वृषभ', lord: 'venus' },
-  { en: 'Gemini', mr: 'मिथुन', lord: 'mercury' },
-  { en: 'Cancer', mr: 'कर्क', lord: 'moon' },
-  { en: 'Leo', mr: 'सिंह', lord: 'sun' },
-  { en: 'Virgo', mr: 'कन्या', lord: 'mercury' },
-  { en: 'Libra', mr: 'तूळ', lord: 'venus' },
-  { en: 'Scorpio', mr: 'वृश्चिक', lord: 'mars' },
-  { en: 'Sagittarius', mr: 'धनु', lord: 'jupiter' },
-  { en: 'Capricorn', mr: 'मकर', lord: 'saturn' },
-  { en: 'Aquarius', mr: 'कुंभ', lord: 'saturn' },
-  { en: 'Pisces', mr: 'मीन', lord: 'jupiter' },
+  { en: 'Aries', mr: 'मेष', hi: 'मेष', lord: 'mars' },
+  { en: 'Taurus', mr: 'वृषभ', hi: 'वृषभ', lord: 'venus' },
+  { en: 'Gemini', mr: 'मिथुन', hi: 'मिथुन', lord: 'mercury' },
+  { en: 'Cancer', mr: 'कर्क', hi: 'कर्क', lord: 'moon' },
+  { en: 'Leo', mr: 'सिंह', hi: 'सिंह', lord: 'sun' },
+  { en: 'Virgo', mr: 'कन्या', hi: 'कन्या', lord: 'mercury' },
+  { en: 'Libra', mr: 'तूळ', hi: 'तुला', lord: 'venus' },
+  { en: 'Scorpio', mr: 'वृश्चिक', hi: 'वृश्चिक', lord: 'mars' },
+  { en: 'Sagittarius', mr: 'धनु', hi: 'धनु', lord: 'jupiter' },
+  { en: 'Capricorn', mr: 'मकर', hi: 'मकर', lord: 'saturn' },
+  { en: 'Aquarius', mr: 'कुंभ', hi: 'कुंभ', lord: 'saturn' },
+  { en: 'Pisces', mr: 'मीन', hi: 'मीन', lord: 'jupiter' },
 ];
 
 const NAKSHATRA_LORDS = [
-  { en: 'Ashwini', mr: 'अश्विनी', lord: 'ketu' },
-  { en: 'Bharani', mr: 'भरणी', lord: 'venus' },
-  { en: 'Krittika', mr: 'कृत्तिका', lord: 'sun' },
-  { en: 'Rohini', mr: 'रोहिणी', lord: 'moon' },
-  { en: 'Mrigashira', mr: 'मृगशीर्ष', lord: 'mars' },
-  { en: 'Ardra', mr: 'आर्द्रा', lord: 'rahu' },
-  { en: 'Punarvasu', mr: 'पुनर्वसू', lord: 'jupiter' },
-  { en: 'Pushya', mr: 'पुष्य', lord: 'saturn' },
-  { en: 'Ashlesha', mr: 'आश्लेषा', lord: 'mercury' },
-  { en: 'Magha', mr: 'मघा', lord: 'ketu' },
-  { en: 'Purva Phalguni', mr: 'पूर्वा फाल्गुनी', lord: 'venus' },
-  { en: 'Uttara Phalguni', mr: 'उत्तरा फाल्गुनी', lord: 'sun' },
-  { en: 'Hasta', mr: 'हस्त', lord: 'moon' },
-  { en: 'Chitra', mr: 'चित्रा', lord: 'mars' },
-  { en: 'Swati', mr: 'स्वाती', lord: 'rahu' },
-  { en: 'Vishakha', mr: 'विशाखा', lord: 'jupiter' },
-  { en: 'Anuradha', mr: 'अनुराधा', lord: 'saturn' },
-  { en: 'Jyeshtha', mr: 'ज्येष्ठा', lord: 'mercury' },
-  { en: 'Moola', mr: 'मूळ', lord: 'ketu' },
-  { en: 'Purva Ashadha', mr: 'पूर्वाषाढा', lord: 'venus' },
-  { en: 'Uttara Ashadha', mr: 'उत्तराषाढा', lord: 'sun' },
-  { en: 'Shravana', mr: 'श्रवण', lord: 'moon' },
-  { en: 'Dhanishtha', mr: 'धनिष्ठा', lord: 'mars' },
-  { en: 'Shatabhisha', mr: 'शतभिषा', lord: 'rahu' },
-  { en: 'Purva Bhadrapada', mr: 'पूर्वा भाद्रपदा', lord: 'jupiter' },
-  { en: 'Uttara Bhadrapada', mr: 'उत्तरा भाद्रपदा', lord: 'saturn' },
-  { en: 'Revati', mr: 'रेवती', lord: 'mercury' },
+  { en: 'Ashwini', mr: 'अश्विनी', hi: 'अश्विनी', lord: 'ketu' },
+  { en: 'Bharani', mr: 'भरणी', hi: 'भरणी', lord: 'venus' },
+  { en: 'Krittika', mr: 'कृत्तिका', hi: 'कृत्तिका', lord: 'sun' },
+  { en: 'Rohini', mr: 'रोहिणी', hi: 'रोहिणी', lord: 'moon' },
+  { en: 'Mrigashira', mr: 'मृगशीर्ष', hi: 'मृगशिरा', lord: 'mars' },
+  { en: 'Ardra', mr: 'आर्द्रा', hi: 'आर्द्रा', lord: 'rahu' },
+  { en: 'Punarvasu', mr: 'पुनर्वसू', hi: 'पुनर्वसु', lord: 'jupiter' },
+  { en: 'Pushya', mr: 'पुष्य', hi: 'पुष्य', lord: 'saturn' },
+  { en: 'Ashlesha', mr: 'आश्लेषा', hi: 'आश्लेषा', lord: 'mercury' },
+  { en: 'Magha', mr: 'मघा', hi: 'मघा', lord: 'ketu' },
+  { en: 'Purva Phalguni', mr: 'पूर्वा फाल्गुनी', hi: 'पूर्वा फाल्गुनी', lord: 'venus' },
+  { en: 'Uttara Phalguni', mr: 'उत्तरा फाल्गुनी', hi: 'उत्तरा फाल्गुनी', lord: 'sun' },
+  { en: 'Hasta', mr: 'हस्त', hi: 'हस्त', lord: 'moon' },
+  { en: 'Chitra', mr: 'चित्रा', hi: 'चित्रा', lord: 'mars' },
+  { en: 'Swati', mr: 'स्वाती', hi: 'स्वाति', lord: 'rahu' },
+  { en: 'Vishakha', mr: 'विशाखा', hi: 'विशाखा', lord: 'jupiter' },
+  { en: 'Anuradha', mr: 'अनुराधा', hi: 'अनुराधा', lord: 'saturn' },
+  { en: 'Jyeshtha', mr: 'ज्येष्ठा', hi: 'ज्येष्ठा', lord: 'mercury' },
+  { en: 'Moola', mr: 'मूळ', hi: 'मूल', lord: 'ketu' },
+  { en: 'Purva Ashadha', mr: 'पूर्वाषाढा', hi: 'पूर्वाषाढ़ा', lord: 'venus' },
+  { en: 'Uttara Ashadha', mr: 'उत्तराषाढा', hi: 'उत्तराषाढ़ा', lord: 'sun' },
+  { en: 'Shravana', mr: 'श्रवण', hi: 'श्रवण', lord: 'moon' },
+  { en: 'Dhanishtha', mr: 'धनिष्ठा', hi: 'धनिष्ठा', lord: 'mars' },
+  { en: 'Shatabhisha', mr: 'शतभिषा', hi: 'शतभिषा', lord: 'rahu' },
+  { en: 'Purva Bhadrapada', mr: 'पूर्वा भाद्रपदा', hi: 'पूर्वा भाद्रपद', lord: 'jupiter' },
+  { en: 'Uttara Bhadrapada', mr: 'उत्तरा भाद्रपदा', hi: 'उत्तरा भाद्रपद', lord: 'saturn' },
+  { en: 'Revati', mr: 'रेवती', hi: 'रेवती', lord: 'mercury' },
 ];
 
 const DAY_LORDS = [
-  { en: 'Sunday', mr: 'रविवार', lord: 'sun' },
-  { en: 'Monday', mr: 'सोमवार', lord: 'moon' },
-  { en: 'Tuesday', mr: 'मंगळवार', lord: 'mars' },
-  { en: 'Wednesday', mr: 'बुधवार', lord: 'mercury' },
-  { en: 'Thursday', mr: 'गुरुवार', lord: 'jupiter' },
-  { en: 'Friday', mr: 'शुक्रवार', lord: 'venus' },
-  { en: 'Saturday', mr: 'शनिवार', lord: 'saturn' },
+  { en: 'Sunday', mr: 'रविवार', hi: 'रविवार', lord: 'sun' },
+  { en: 'Monday', mr: 'सोमवार', hi: 'सोमवार', lord: 'moon' },
+  { en: 'Tuesday', mr: 'मंगळवार', hi: 'मंगलवार', lord: 'mars' },
+  { en: 'Wednesday', mr: 'बुधवार', hi: 'बुधवार', lord: 'mercury' },
+  { en: 'Thursday', mr: 'गुरुवार', hi: 'गुरुवार', lord: 'jupiter' },
+  { en: 'Friday', mr: 'शुक्रवार', hi: 'शुक्रवार', lord: 'venus' },
+  { en: 'Saturday', mr: 'शनिवार', hi: 'शनिवार', lord: 'saturn' },
 ];
 
 function PlanetName({ planet, lang }) {
   const p = PLANET_NAMES[planet];
   if (!p) return planet;
-  return lang === 'mr' ? `${p.mr} (${p.en})` : `${p.en} (${p.mr})`;
+  return tr(lang, `${p.en} (${p.mr})`, `${p.mr} (${p.en})`, `${p.hi} (${p.en})`);
 }
 
 function CollapsibleSection({ title, defaultOpen = false, children }) {
@@ -108,6 +109,8 @@ function SubTableView({ lang }) {
         String(s.n) === search ||
         s.si.toLowerCase().includes(search.toLowerCase()) ||
         s.sim.includes(search) ||
+        (hiName(s.sim) || '').includes(search) ||
+        (hiName(s.nkm) || '').includes(search) ||
         s.nk.toLowerCase().includes(search.toLowerCase()) ||
         s.nkm.includes(search) ||
         s.sl.includes(search.toLowerCase()) ||
@@ -122,7 +125,7 @@ function SubTableView({ lang }) {
         type="text"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder={lang === 'mr' ? 'शोधा... (क्रमांक, राशी, नक्षत्र)' : 'Search... (number, sign, nakshatra)'}
+        placeholder={tr(lang, 'Search... (number, sign, nakshatra)', 'शोधा... (क्रमांक, राशी, नक्षत्र)', 'खोजें... (क्रमांक, राशि, नक्षत्र)')}
         className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-xs placeholder-white/30 focus:border-purple-400/50 focus:outline-none mb-3"
       />
       <div className="max-h-[400px] overflow-y-auto">
@@ -130,10 +133,10 @@ function SubTableView({ lang }) {
           <thead className="sticky top-0 bg-[#1a1025]">
             <tr className="border-b border-purple-500/20 text-purple-300/70">
               <th className="text-left py-2 px-2">#</th>
-              <th className="text-left py-2 px-2">{lang === 'mr' ? 'अंश' : 'Degrees'}</th>
-              <th className="text-left py-2 px-2">{lang === 'mr' ? 'राशी' : 'Sign'}</th>
-              <th className="text-left py-2 px-2">{lang === 'mr' ? 'नक्षत्र' : 'Star'}</th>
-              <th className="text-left py-2 px-2">{lang === 'mr' ? 'उप-स्वामी' : 'Sub'}</th>
+              <th className="text-left py-2 px-2">{tr(lang, 'Degrees', 'अंश', 'अंश')}</th>
+              <th className="text-left py-2 px-2">{tr(lang, 'Sign', 'राशी', 'राशि')}</th>
+              <th className="text-left py-2 px-2">{tr(lang, 'Star', 'नक्षत्र', 'नक्षत्र')}</th>
+              <th className="text-left py-2 px-2">{tr(lang, 'Sub', 'उप-स्वामी', 'उप स्वामी')}</th>
             </tr>
           </thead>
           <tbody>
@@ -142,15 +145,15 @@ function SubTableView({ lang }) {
                 <td className="py-1.5 px-2 text-gold font-bold">{s.n}</td>
                 <td className="py-1.5 px-2 text-white/40 whitespace-nowrap">{s.d[0]} - {s.d[1]}</td>
                 <td className="py-1.5 px-2">
-                  <span className="text-white/70">{lang === 'mr' ? s.sim : s.si}</span>
-                  <span className="text-white/30 ml-1">({PLANET_NAMES[s.sl]?.[lang === 'mr' ? 'mr' : 'en']})</span>
+                  <span className="text-white/70">{tr(lang, s.si, s.sim, hiName(s.sim) ?? s.si)}</span>
+                  <span className="text-white/30 ml-1">({loc(lang, PLANET_NAMES[s.sl])})</span>
                 </td>
                 <td className="py-1.5 px-2">
-                  <span className="text-white/70">{lang === 'mr' ? s.nkm : s.nk}</span>
-                  <span className="text-white/30 ml-1">({PLANET_NAMES[s.stl]?.[lang === 'mr' ? 'mr' : 'en']})</span>
+                  <span className="text-white/70">{tr(lang, s.nk, s.nkm, hiName(s.nkm) ?? s.nk)}</span>
+                  <span className="text-white/30 ml-1">({loc(lang, PLANET_NAMES[s.stl])})</span>
                 </td>
                 <td className="py-1.5 px-2 text-purple-300 font-medium">
-                  {PLANET_NAMES[s.sub]?.[lang === 'mr' ? 'mr' : 'en'] || s.sub}
+                  {loc(lang, PLANET_NAMES[s.sub]) || s.sub}
                 </td>
               </tr>
             ))}
@@ -158,7 +161,7 @@ function SubTableView({ lang }) {
         </table>
         {filtered.length === 0 && (
           <div className="text-center text-white/30 text-xs py-4">
-            {lang === 'mr' ? 'कोणतेही परिणाम नाहीत' : 'No results found'}
+            {tr(lang, 'No results found', 'कोणतेही परिणाम नाहीत', 'कोई परिणाम नहीं मिला')}
           </div>
         )}
       </div>
@@ -177,7 +180,7 @@ export default function KPReferencePanel() {
         className="w-full flex items-center justify-between px-5 py-3 cursor-pointer hover:bg-white/5 transition-colors rounded-lg"
       >
         <span className="text-sm font-medium text-purple-300/70">
-          {lang === 'mr' ? '📖 संदर्भ सारण्या (राशी, नक्षत्र, उप-स्वामी)' : '📖 Reference Tables (Lords & Sub-Lords)'}
+          {tr(lang, '📖 Reference Tables (Lords & Sub-Lords)', '📖 संदर्भ सारण्या (राशी, नक्षत्र, उप-स्वामी)', '📖 संदर्भ तालिकाएँ (राशि, नक्षत्र, उप स्वामी)')}
         </span>
         <span className="text-white/30 text-xs">{open ? '▾' : '▸'}</span>
       </button>
@@ -185,12 +188,12 @@ export default function KPReferencePanel() {
       {open && (
         <div className="px-5 pb-5 space-y-3">
           {/* Rashi Lords */}
-          <CollapsibleSection title={lang === 'mr' ? 'राशी स्वामी (Rashi Lords)' : 'Rashi Lords (राशी स्वामी)'} defaultOpen={true}>
+          <CollapsibleSection title={tr(lang, 'Rashi Lords (राशी स्वामी)', 'राशी स्वामी (Rashi Lords)', 'राशि स्वामी (Rashi Lords)')} defaultOpen={true}>
             <div className="grid grid-cols-2 gap-1">
               {RASHI_LORDS.map((r, i) => (
                 <div key={i} className="flex items-center justify-between px-3 py-1.5 rounded bg-white/3">
                   <span className="text-white/70 text-xs">
-                    {lang === 'mr' ? `${r.mr} (${r.en})` : `${r.en} (${r.mr})`}
+                    {tr(lang, `${r.en} (${r.mr})`, `${r.mr} (${r.en})`, `${r.hi} (${r.en})`)}
                   </span>
                   <span className="text-gold text-xs font-medium">
                     <PlanetName planet={r.lord} lang={lang} />
@@ -201,21 +204,22 @@ export default function KPReferencePanel() {
           </CollapsibleSection>
 
           {/* Nakshatra Lords */}
-          <CollapsibleSection title={lang === 'mr' ? 'नक्षत्र स्वामी (Nakshatra Lords)' : 'Nakshatra Lords (नक्षत्र स्वामी)'}>
+          <CollapsibleSection title={tr(lang, 'Nakshatra Lords (नक्षत्र स्वामी)', 'नक्षत्र स्वामी (Nakshatra Lords)', 'नक्षत्र स्वामी (Nakshatra Lords)')}>
             <div className="text-white/40 text-[10px] mb-2">
-              {lang === 'mr'
-                ? 'क्रम: केतू → शुक्र → रवी → चंद्र → मंगळ → राहू → गुरू → शनी → बुध (पुनरावृत्ती ×3)'
-                : 'Cycle: Ketu → Venus → Sun → Moon → Mars → Rahu → Jupiter → Saturn → Mercury (repeats ×3)'}
+              {tr(lang,
+                'Cycle: Ketu → Venus → Sun → Moon → Mars → Rahu → Jupiter → Saturn → Mercury (repeats ×3)',
+                'क्रम: केतू → शुक्र → रवी → चंद्र → मंगळ → राहू → गुरू → शनी → बुध (पुनरावृत्ती ×3)',
+                'क्रम: केतु → शुक्र → सूर्य → चंद्र → मंगल → राहु → गुरु → शनि → बुध (पुनरावृत्ति ×3)')}
             </div>
             <div className="grid grid-cols-3 gap-1">
               {NAKSHATRA_LORDS.map((n, i) => (
                 <div key={i} className="flex items-center justify-between px-2 py-1.5 rounded bg-white/3">
                   <span className="text-white/60 text-[11px]">
                     <span className="text-white/30 mr-1">{i + 1}.</span>
-                    {lang === 'mr' ? n.mr : n.en}
+                    {loc(lang, n)}
                   </span>
                   <span className="text-indigo-300 text-[11px] font-medium ml-1">
-                    {PLANET_NAMES[n.lord]?.[lang === 'mr' ? 'mr' : 'en']}
+                    {loc(lang, PLANET_NAMES[n.lord])}
                   </span>
                 </div>
               ))}
@@ -223,12 +227,12 @@ export default function KPReferencePanel() {
           </CollapsibleSection>
 
           {/* Day Lords */}
-          <CollapsibleSection title={lang === 'mr' ? 'वार स्वामी (Day Lords)' : 'Day Lords (वार स्वामी)'}>
+          <CollapsibleSection title={tr(lang, 'Day Lords (वार स्वामी)', 'वार स्वामी (Day Lords)', 'वार स्वामी (Day Lords)')}>
             <div className="grid grid-cols-2 gap-1">
               {DAY_LORDS.map((d, i) => (
                 <div key={i} className="flex items-center justify-between px-3 py-1.5 rounded bg-white/3">
                   <span className="text-white/70 text-xs">
-                    {lang === 'mr' ? `${d.mr} (${d.en})` : `${d.en} (${d.mr})`}
+                    {tr(lang, `${d.en} (${d.mr})`, `${d.mr} (${d.en})`, `${d.hi} (${d.en})`)}
                   </span>
                   <span className="text-gold text-xs font-medium">
                     <PlanetName planet={d.lord} lang={lang} />
@@ -239,7 +243,7 @@ export default function KPReferencePanel() {
           </CollapsibleSection>
 
           {/* KP 249 Sub Table */}
-          <CollapsibleSection title={lang === 'mr' ? 'KP 249 उप-स्वामी सारणी (Sub Lords)' : 'KP 249 Sub-Lord Table (उप-स्वामी)'}>
+          <CollapsibleSection title={tr(lang, 'KP 249 Sub-Lord Table (उप-स्वामी)', 'KP 249 उप-स्वामी सारणी (Sub Lords)', 'KP 249 उप स्वामी तालिका (Sub Lords)')}>
             <SubTableView lang={lang} />
           </CollapsibleSection>
         </div>

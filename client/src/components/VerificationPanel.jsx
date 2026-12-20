@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useI18n } from '../i18n/useI18n';
+import { tr, loc } from '../i18n/tr';
 
 function formatDeg(d) {
   if (d == null) return '—';
@@ -44,15 +45,15 @@ export default function VerificationPanel({ chartData, timestamp, location }) {
 
   // Planet name mapping for comparison
   const planetKeys = [
-    { key: 'sun', label: lang === 'mr' ? 'रवी' : 'Sun' },
-    { key: 'moon', label: lang === 'mr' ? 'चंद्र' : 'Moon' },
-    { key: 'mars', label: lang === 'mr' ? 'मंगळ' : 'Mars' },
-    { key: 'mercury', label: lang === 'mr' ? 'बुध' : 'Mercury' },
-    { key: 'jupiter', label: lang === 'mr' ? 'गुरू' : 'Jupiter' },
-    { key: 'venus', label: lang === 'mr' ? 'शुक्र' : 'Venus' },
-    { key: 'saturn', label: lang === 'mr' ? 'शनी' : 'Saturn' },
-    { key: 'rahu', label: lang === 'mr' ? 'राहू' : 'Rahu' },
-    { key: 'ketu', label: lang === 'mr' ? 'केतू' : 'Ketu' },
+    { key: 'sun', label: tr(lang, 'Sun', 'रवी', 'सूर्य') },
+    { key: 'moon', label: tr(lang, 'Moon', 'चंद्र', 'चंद्र') },
+    { key: 'mars', label: tr(lang, 'Mars', 'मंगळ', 'मंगल') },
+    { key: 'mercury', label: tr(lang, 'Mercury', 'बुध', 'बुध') },
+    { key: 'jupiter', label: tr(lang, 'Jupiter', 'गुरू', 'गुरु') },
+    { key: 'venus', label: tr(lang, 'Venus', 'शुक्र', 'शुक्र') },
+    { key: 'saturn', label: tr(lang, 'Saturn', 'शनी', 'शनि') },
+    { key: 'rahu', label: tr(lang, 'Rahu', 'राहू', 'राहु') },
+    { key: 'ketu', label: tr(lang, 'Ketu', 'केतू', 'केतु') },
   ];
 
   return (
@@ -82,7 +83,7 @@ export default function VerificationPanel({ chartData, timestamp, location }) {
                 {formatDeg(chartData.ascendant)}
               </td>
               <td className="text-white/40 py-1.5 px-2">
-                {lang === 'mr' ? chartData.ascendantSign?.mr : chartData.ascendantSign?.en}
+                {loc(lang, chartData.ascendantSign)}
               </td>
               <td className="text-right text-white/70 py-1.5 px-2 font-mono">
                 {loading ? '...' : prokeralaData?.ascendant
@@ -109,7 +110,7 @@ export default function VerificationPanel({ chartData, timestamp, location }) {
                     {formatDeg(our?.degree)}
                   </td>
                   <td className="text-white/40 py-1.5 px-2">
-                    {lang === 'mr' ? our?.sign?.mr : our?.sign?.en}
+                    {loc(lang, our?.sign)}
                     {our?.isRetrograde ? ' (R)' : ''}
                   </td>
                   <td className={`text-right py-1.5 px-2 font-mono ${

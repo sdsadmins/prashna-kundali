@@ -4,6 +4,7 @@ const { calculateChart, calculateLagnaChangeTiming } = require('../services/ephe
 const { calculateRulingPlanets } = require('../services/rulingPlanets');
 const { calculateAnswer } = require('../services/ankShastra');
 const { SIGNS, PLANETS, NAKSHATRAS } = require('../data/constants');
+const { hiOf } = require('../data/hiNames');
 const { getSignFromDegree, getNakshatraFromDegree } = require('../services/nakshatra');
 
 /**
@@ -79,9 +80,11 @@ router.post('/', (req, res) => {
         label: rp.label,
         slotEn: rp.slotEn,
         slotMr: rp.slotMr,
+        slotHi: rp.slotHi,
         planetKey: rp.planetKey,
         planetEn: rp.planet.en,
         planetMr: rp.planet.mr,
+        planetHi: hiOf(rp.planet),
         ank: rp.ank,
         skipped: rp.skipped,
         skipReason: rp.skipReason,

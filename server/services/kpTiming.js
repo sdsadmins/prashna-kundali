@@ -76,10 +76,10 @@ function classifyRealizationSpeed(houses) {
   };
 
   const descriptions = {
-    immediate: { en: 'Event likely within days', mr: 'घटना काही दिवसांत संभाव्य' },
-    soon: { en: 'Event likely within weeks to months', mr: 'घटना आठवडे ते महिन्यांत संभाव्य' },
-    normal: { en: 'Event likely within months', mr: 'घटना महिन्यांत संभाव्य' },
-    delayed: { en: 'Event likely after considerable delay', mr: 'घटना बराच विलंब झाल्यावर संभाव्य' },
+    immediate: { en: 'Event likely within days', mr: 'घटना काही दिवसांत संभाव्य', hi: 'घटना कुछ दिनों में संभव' },
+    soon: { en: 'Event likely within weeks to months', mr: 'घटना आठवडे ते महिन्यांत संभाव्य', hi: 'घटना कुछ हफ़्तों से महीनों में संभव' },
+    normal: { en: 'Event likely within months', mr: 'घटना महिन्यांत संभाव्य', hi: 'घटना कुछ महीनों में संभव' },
+    delayed: { en: 'Event likely after considerable delay', mr: 'घटना बराच विलंब झाल्यावर संभाव्य', hi: 'घटना काफ़ी देरी के बाद संभव' },
   };
 
   return {

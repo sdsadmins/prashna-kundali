@@ -3,6 +3,7 @@ import { OrbitControls, Text, Html } from '@react-three/drei';
 import { useRef, useState, useMemo } from 'react';
 import * as THREE from 'three';
 import { useI18n } from '../i18n/useI18n';
+import { tr } from '../i18n/tr';
 
 /*
   Kalapurusha Kundali — North Indian Diamond Layout
@@ -89,6 +90,7 @@ const SIGN_NAME_POS = [
 
 const SIGN_NAMES_EN = ['Ari', 'Tau', 'Gem', 'Can', 'Leo', 'Vir', 'Lib', 'Sco', 'Sag', 'Cap', 'Aqu', 'Pis'];
 const SIGN_NAMES_MR = ['मेष', 'वृष', 'मिथ', 'कर्क', 'सिंह', 'कन्या', 'तूळ', 'वृश्चि', 'धनु', 'मकर', 'कुंभ', 'मीन'];
+const SIGN_NAMES_HI = ['मेष', 'वृष', 'मिथु', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चि', 'धनु', 'मकर', 'कुंभ', 'मीन'];
 
 const PLANET_COLORS = {
   sun: '#FFD700', moon: '#C0C0C0', mars: '#FF4444', mercury: '#44FF44',
@@ -102,6 +104,11 @@ const PLANET_SYMBOLS = {
 
 const PLANET_SYMBOLS_MR = {
   sun: 'र', moon: 'चं', mars: 'मं', mercury: 'बु',
+  jupiter: 'गु', venus: 'शु', saturn: 'श', rahu: 'रा', ketu: 'के',
+};
+
+const PLANET_SYMBOLS_HI = {
+  sun: 'सू', moon: 'चं', mars: 'मं', mercury: 'बु',
   jupiter: 'गु', venus: 'शु', saturn: 'श', rahu: 'रा', ketu: 'के',
 };
 
@@ -151,7 +158,7 @@ function ThickLine({ points, width = 0.03, color = '#d4a017', opacity = 1 }) {
 
 // Chart grid lines
 function ChartGrid({ ascSignIndex, lang }) {
-  const signNames = lang === 'mr' ? SIGN_NAMES_MR : SIGN_NAMES_EN;
+  const signNames = tr(lang, SIGN_NAMES_EN, SIGN_NAMES_MR, SIGN_NAMES_HI);
 
   // Define all line segments as point pairs
   const outerSquareSegments = useMemo(() => [
@@ -247,7 +254,7 @@ function PlanetGlyph({ planetKey, position, isRulingPlanet, lang, scale = 1 }) {
   const [hovered, setHovered] = useState(false);
   const glowRef = useRef();
   const color = PLANET_COLORS[planetKey] || '#ffffff';
-  const symbol = lang === 'mr' ? PLANET_SYMBOLS_MR[planetKey] : PLANET_SYMBOLS[planetKey];
+  const symbol = tr(lang, PLANET_SYMBOLS[planetKey], PLANET_SYMBOLS_MR[planetKey], PLANET_SYMBOLS_HI[planetKey]);
   const circleSize = (isRulingPlanet ? 0.15 : 0.11) * scale;
   const fontSize = 0.2 * scale;
   const ringInner = 0.18 * scale;
@@ -282,7 +289,7 @@ function PlanetGlyph({ planetKey, position, isRulingPlanet, lang, scale = 1 }) {
       {hovered && (
         <Html position={[0, 0.5, 0]} center>
           <div className="bg-black/90 text-white text-xs px-2 py-1 rounded whitespace-nowrap border border-gold/30">
-            {lang === 'mr' ? PLANET_SYMBOLS_MR[planetKey] : planetKey.charAt(0).toUpperCase() + planetKey.slice(1)}
+            {tr(lang, planetKey.charAt(0).toUpperCase() + planetKey.slice(1), PLANET_SYMBOLS_MR[planetKey], PLANET_SYMBOLS_HI[planetKey])}
             {isRulingPlanet && <span className="text-gold ml-1">&#9733;</span>}
           </div>
         </Html>
@@ -363,7 +370,7 @@ function Scene({ chartData, rulingPlanetKeys, lang }) {
 
         {/* Lagna marker */}
         <Text position={[0, 3.4, 0.1]} fontSize={0.3} color="#d4a017" anchorX="center" fontWeight="bold">
-          {lang === 'mr' ? '॥ लग्न ॥' : '॥ ASC ॥'}
+          {tr(lang, '॥ ASC ॥', '॥ लग्न ॥', '॥ लग्न ॥')}
         </Text>
       </group>
       <OrbitControls enablePan enableZoom enableRotate minDistance={5} maxDistance={16} autoRotate={false} />
@@ -385,7 +392,7 @@ export default function KundaliChart3D({ chartData }) {
         <Scene chartData={chartData} rulingPlanetKeys={rulingPlanetKeys} lang={lang} />
       </Canvas>
       <div className="absolute bottom-2 left-0 right-0 text-center text-white/15 text-xs pointer-events-none">
-        {lang === 'mr' ? 'स्क्रोल करा = झूम | ड्रॅग = फिरवा' : 'Scroll = Zoom | Drag = Rotate'}
+        {tr(lang, 'Scroll = Zoom | Drag = Rotate', 'स्क्रोल करा = झूम | ड्रॅग = फिरवा', 'स्क्रॉल करें = ज़ूम | ड्रैग करें = घुमाएँ')}
       </div>
     </div>
   );

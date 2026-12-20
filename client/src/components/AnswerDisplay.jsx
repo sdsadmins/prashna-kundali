@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n';
+import { tr, loc } from '../i18n/tr';
 
 function getOrdinalEn(n) {
   const s = ['th', 'st', 'nd', 'rd'];
@@ -9,6 +10,11 @@ function getOrdinalEn(n) {
 function getOrdinalMr(n) {
   const map = { 1: '१ली', 2: '२री', 3: '३री', 4: '४थी', 5: '५वी', 6: '६वी', 7: '७वी', 8: '८वी', 9: '९वी', 10: '१०वी', 11: '११वी', 12: '१२वी' };
   return map[n] || `${n}वी`;
+}
+
+function getOrdinalHi(n) {
+  const map = { 1: 'पहला', 2: 'दूसरा', 3: 'तीसरा', 4: 'चौथा', 6: 'छठा' };
+  return map[n] || `${n}वाँ`;
 }
 
 export default function AnswerDisplay({ calculation, options, question }) {
@@ -22,6 +28,7 @@ export default function AnswerDisplay({ calculation, options, question }) {
   const getLabel = (i) => {
     const num = i + 1;
     if (lang === 'mr') return `${getOrdinalMr(num)} पसंती`;
+    if (lang === 'hi') return `${getOrdinalHi(num)} विकल्प`;
     return `${getOrdinalEn(num)} Preference`;
   };
 
@@ -39,7 +46,7 @@ export default function AnswerDisplay({ calculation, options, question }) {
       {/* Original question */}
       <div className="mb-4 px-4 py-3 bg-white/3 rounded-lg border border-white/5">
         <span className="text-white/40 text-xs block mb-1">
-          {lang === 'mr' ? 'प्रश्न' : 'Question'}
+          {tr(lang, 'Question', 'प्रश्न', 'प्रश्न')}
         </span>
         <p className="text-white/80 text-base italic">"{question}"</p>
       </div>
@@ -89,7 +96,7 @@ export default function AnswerDisplay({ calculation, options, question }) {
 
       {/* Explanation */}
       <div className="mt-4 text-xs text-white/30">
-        {lang === 'mr' ? calculation.answerExplanation.mr : calculation.answerExplanation.en}
+        {loc(lang, calculation.answerExplanation)}
       </div>
     </div>
   );

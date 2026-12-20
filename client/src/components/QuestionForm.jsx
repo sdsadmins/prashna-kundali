@@ -1,62 +1,63 @@
 import { useState, useEffect } from 'react';
 import { useI18n } from '../i18n/useI18n';
+import { tr, loc } from '../i18n/tr';
 
 // Grouped categories with bilingual labels and dropdown hints
 const QUESTION_CATEGORY_GROUPS = [
-  { group: { en: 'Personal & Family', mr: 'वैयक्तिक आणि कुटुंब' }, items: [
-    { key: 'marriage', en: 'Marriage', mr: 'विवाह', hint: { en: 'Will I get married?', mr: 'लग्न होईल का?' } },
-    { key: 'divorce', en: 'Divorce / Separation', mr: 'घटस्फोट', hint: { en: 'Will separation happen?', mr: 'विभक्त होईल का?' } },
-    { key: 'reconciliation', en: 'Reconciliation', mr: 'पुनर्मिलन', hint: { en: 'Will we reunite?', mr: 'पुन्हा एकत्र येऊ का?' } },
-    { key: 'love', en: 'Love / Romance', mr: 'प्रेम', hint: { en: 'Will love succeed?', mr: 'प्रेम यशस्वी होईल?' } },
-    { key: 'children', en: 'Children', mr: 'अपत्य', hint: { en: 'Will I have children?', mr: 'मूल होईल का?' } },
-    { key: 'pregnancy', en: 'Pregnancy', mr: 'गर्भधारणा', hint: { en: 'Will I conceive?', mr: 'गर्भधारणा होईल?' } },
-    { key: 'missing_person', en: 'Missing Person', mr: 'बेपत्ता व्यक्ती', hint: { en: 'Will they return?', mr: 'ते परत येतील?' } },
+  { group: { en: 'Personal & Family', mr: 'वैयक्तिक आणि कुटुंब', hi: 'व्यक्तिगत और परिवार' }, items: [
+    { key: 'marriage', en: 'Marriage', mr: 'विवाह', hi: 'विवाह', hint: { en: 'Will I get married?', mr: 'लग्न होईल का?', hi: 'क्या मेरा विवाह होगा?' } },
+    { key: 'divorce', en: 'Divorce / Separation', mr: 'घटस्फोट', hi: 'तलाक', hint: { en: 'Will separation happen?', mr: 'विभक्त होईल का?', hi: 'क्या अलगाव होगा?' } },
+    { key: 'reconciliation', en: 'Reconciliation', mr: 'पुनर्मिलन', hi: 'पुनर्मिलन', hint: { en: 'Will we reunite?', mr: 'पुन्हा एकत्र येऊ का?', hi: 'क्या हम फिर से एक होंगे?' } },
+    { key: 'love', en: 'Love / Romance', mr: 'प्रेम', hi: 'प्रेम', hint: { en: 'Will love succeed?', mr: 'प्रेम यशस्वी होईल?', hi: 'क्या प्रेम सफल होगा?' } },
+    { key: 'children', en: 'Children', mr: 'अपत्य', hi: 'संतान', hint: { en: 'Will I have children?', mr: 'मूल होईल का?', hi: 'क्या संतान होगी?' } },
+    { key: 'pregnancy', en: 'Pregnancy', mr: 'गर्भधारणा', hi: 'गर्भधारण', hint: { en: 'Will I conceive?', mr: 'गर्भधारणा होईल?', hi: 'क्या गर्भधारण होगा?' } },
+    { key: 'missing_person', en: 'Missing Person', mr: 'बेपत्ता व्यक्ती', hi: 'लापता व्यक्ति', hint: { en: 'Will they return?', mr: 'ते परत येतील?', hi: 'क्या वे लौटेंगे?' } },
   ]},
-  { group: { en: 'Career & Finance', mr: 'करिअर आणि अर्थ' }, items: [
-    { key: 'job', en: 'Job / Career', mr: 'नोकरी', hint: { en: 'Will I get the job?', mr: 'नोकरी मिळेल?' } },
-    { key: 'promotion', en: 'Promotion', mr: 'पदोन्नती', hint: { en: 'Will I get promoted?', mr: 'पदोन्नती होईल?' } },
-    { key: 'transfer', en: 'Transfer', mr: 'बदली', hint: { en: 'Will I get transferred?', mr: 'बदली होईल?' } },
-    { key: 'reinstatement', en: 'Reinstatement', mr: 'पुनर्स्थापना', hint: { en: 'Will I get my job back?', mr: 'नोकरी परत मिळेल?' } },
-    { key: 'business', en: 'Business', mr: 'व्यवसाय', hint: { en: 'Will business succeed?', mr: 'व्यवसाय यशस्वी होईल?' } },
-    { key: 'partnership', en: 'Partnership', mr: 'भागीदारी', hint: { en: 'Will partnership work?', mr: 'भागीदारी यशस्वी?' } },
-    { key: 'finance', en: 'Finance / Money', mr: 'आर्थिक', hint: { en: 'Will I get money?', mr: 'पैसे मिळतील?' } },
-    { key: 'loan_repayment', en: 'Loan Repayment', mr: 'कर्ज फेड', hint: { en: 'Will loan be repaid?', mr: 'कर्ज फिटेल?' } },
-    { key: 'borrowing', en: 'Borrowing', mr: 'उधारी', hint: { en: 'Will I get a loan?', mr: 'कर्ज मिळेल?' } },
-    { key: 'debt_recovery', en: 'Debt Recovery', mr: 'कर्ज वसुली', hint: { en: 'Will debtor pay back?', mr: 'कर्जदार पैसे देईल?' } },
-    { key: 'government_benefit', en: 'Government Benefit', mr: 'शासकीय लाभ', hint: { en: 'Pension, subsidy, grant?', mr: 'पेन्शन, अनुदान?' } },
-    { key: 'inheritance', en: 'Inheritance', mr: 'वारसा', hint: { en: 'Will I receive inheritance?', mr: 'वारसा मिळेल?' } },
-    { key: 'lottery', en: 'Lottery / Speculation', mr: 'लॉटरी / सट्टा', hint: { en: 'Will I win?', mr: 'जिंकेन का?' } },
-    { key: 'prosperity', en: 'Prosperity / Gains', mr: 'समृद्धी', hint: { en: 'Will I prosper?', mr: 'समृद्धी होईल?' } },
+  { group: { en: 'Career & Finance', mr: 'करिअर आणि अर्थ', hi: 'करियर और वित्त' }, items: [
+    { key: 'job', en: 'Job / Career', mr: 'नोकरी', hi: 'नौकरी', hint: { en: 'Will I get the job?', mr: 'नोकरी मिळेल?', hi: 'क्या नौकरी मिलेगी?' } },
+    { key: 'promotion', en: 'Promotion', mr: 'पदोन्नती', hi: 'पदोन्नति', hint: { en: 'Will I get promoted?', mr: 'पदोन्नती होईल?', hi: 'क्या पदोन्नति होगी?' } },
+    { key: 'transfer', en: 'Transfer', mr: 'बदली', hi: 'तबादला', hint: { en: 'Will I get transferred?', mr: 'बदली होईल?', hi: 'क्या तबादला होगा?' } },
+    { key: 'reinstatement', en: 'Reinstatement', mr: 'पुनर्स्थापना', hi: 'बहाली', hint: { en: 'Will I get my job back?', mr: 'नोकरी परत मिळेल?', hi: 'क्या नौकरी वापस मिलेगी?' } },
+    { key: 'business', en: 'Business', mr: 'व्यवसाय', hi: 'व्यापार', hint: { en: 'Will business succeed?', mr: 'व्यवसाय यशस्वी होईल?', hi: 'क्या व्यापार सफल होगा?' } },
+    { key: 'partnership', en: 'Partnership', mr: 'भागीदारी', hi: 'साझेदारी', hint: { en: 'Will partnership work?', mr: 'भागीदारी यशस्वी?', hi: 'क्या साझेदारी सफल होगी?' } },
+    { key: 'finance', en: 'Finance / Money', mr: 'आर्थिक', hi: 'वित्त / धन', hint: { en: 'Will I get money?', mr: 'पैसे मिळतील?', hi: 'क्या धन मिलेगा?' } },
+    { key: 'loan_repayment', en: 'Loan Repayment', mr: 'कर्ज फेड', hi: 'ऋण चुकौती', hint: { en: 'Will loan be repaid?', mr: 'कर्ज फिटेल?', hi: 'क्या ऋण चुक जाएगा?' } },
+    { key: 'borrowing', en: 'Borrowing', mr: 'उधारी', hi: 'उधार', hint: { en: 'Will I get a loan?', mr: 'कर्ज मिळेल?', hi: 'क्या ऋण मिलेगा?' } },
+    { key: 'debt_recovery', en: 'Debt Recovery', mr: 'कर्ज वसुली', hi: 'ऋण वसूली', hint: { en: 'Will debtor pay back?', mr: 'कर्जदार पैसे देईल?', hi: 'क्या कर्जदार पैसे लौटाएगा?' } },
+    { key: 'government_benefit', en: 'Government Benefit', mr: 'शासकीय लाभ', hi: 'सरकारी लाभ', hint: { en: 'Pension, subsidy, grant?', mr: 'पेन्शन, अनुदान?', hi: 'पेंशन, सब्सिडी, अनुदान?' } },
+    { key: 'inheritance', en: 'Inheritance', mr: 'वारसा', hi: 'विरासत', hint: { en: 'Will I receive inheritance?', mr: 'वारसा मिळेल?', hi: 'क्या विरासत मिलेगी?' } },
+    { key: 'lottery', en: 'Lottery / Speculation', mr: 'लॉटरी / सट्टा', hi: 'लॉटरी / सट्टा', hint: { en: 'Will I win?', mr: 'जिंकेन का?', hi: 'क्या मैं जीतूंगा?' } },
+    { key: 'prosperity', en: 'Prosperity / Gains', mr: 'समृद्धी', hi: 'समृद्धि / लाभ', hint: { en: 'Will I prosper?', mr: 'समृद्धी होईल?', hi: 'क्या समृद्धि होगी?' } },
   ]},
-  { group: { en: 'Education', mr: 'शिक्षण' }, items: [
-    { key: 'education', en: 'Education', mr: 'शिक्षण', hint: { en: 'Will I pass exams?', mr: 'परीक्षा उत्तीर्ण होईल?' } },
-    { key: 'higher_education', en: 'Higher Education', mr: 'उच्च शिक्षण', hint: { en: 'Masters, PhD admission?', mr: 'एमए, पीएचडी प्रवेश?' } },
-    { key: 'competitive_exam', en: 'Competitive Exam', mr: 'स्पर्धा परीक्षा', hint: { en: 'UPSC, MPSC, NEET, JEE...', mr: 'UPSC, MPSC, NEET...' } },
-    { key: 'scholarship', en: 'Scholarship', mr: 'शिष्यवृत्ती', hint: { en: 'Will I get scholarship?', mr: 'शिष्यवृत्ती मिळेल?' } },
-    { key: 'foreign_study', en: 'Foreign Study', mr: 'परदेशी शिक्षण', hint: { en: 'Study abroad admission?', mr: 'परदेशी शिक्षण मिळेल?' } },
+  { group: { en: 'Education', mr: 'शिक्षण', hi: 'शिक्षा' }, items: [
+    { key: 'education', en: 'Education', mr: 'शिक्षण', hi: 'शिक्षा', hint: { en: 'Will I pass exams?', mr: 'परीक्षा उत्तीर्ण होईल?', hi: 'क्या परीक्षा में उत्तीर्ण होऊंगा?' } },
+    { key: 'higher_education', en: 'Higher Education', mr: 'उच्च शिक्षण', hi: 'उच्च शिक्षा', hint: { en: 'Masters, PhD admission?', mr: 'एमए, पीएचडी प्रवेश?', hi: 'मास्टर्स, पीएचडी प्रवेश?' } },
+    { key: 'competitive_exam', en: 'Competitive Exam', mr: 'स्पर्धा परीक्षा', hi: 'प्रतियोगी परीक्षा', hint: { en: 'UPSC, MPSC, NEET, JEE...', mr: 'UPSC, MPSC, NEET...', hi: 'UPSC, MPSC, NEET, JEE...' } },
+    { key: 'scholarship', en: 'Scholarship', mr: 'शिष्यवृत्ती', hi: 'छात्रवृत्ति', hint: { en: 'Will I get scholarship?', mr: 'शिष्यवृत्ती मिळेल?', hi: 'क्या छात्रवृत्ति मिलेगी?' } },
+    { key: 'foreign_study', en: 'Foreign Study', mr: 'परदेशी शिक्षण', hi: 'विदेश में पढ़ाई', hint: { en: 'Study abroad admission?', mr: 'परदेशी शिक्षण मिळेल?', hi: 'क्या विदेश में प्रवेश मिलेगा?' } },
   ]},
-  { group: { en: 'Health', mr: 'आरोग्य' }, items: [
-    { key: 'health', en: 'Health / Recovery', mr: 'आरोग्य', hint: { en: 'Will I recover?', mr: 'बरे होईल?' } },
-    { key: 'cure', en: 'Cure / Treatment', mr: 'उपचार', hint: { en: 'Will treatment work?', mr: 'उपचार यशस्वी?' } },
-    { key: 'surgery', en: 'Surgery', mr: 'शस्त्रक्रिया', hint: { en: 'Will surgery succeed?', mr: 'शस्त्रक्रिया यशस्वी?' } },
+  { group: { en: 'Health', mr: 'आरोग्य', hi: 'स्वास्थ्य' }, items: [
+    { key: 'health', en: 'Health / Recovery', mr: 'आरोग्य', hi: 'स्वास्थ्य / रोगमुक्ति', hint: { en: 'Will I recover?', mr: 'बरे होईल?', hi: 'क्या मैं ठीक हो जाऊंगा?' } },
+    { key: 'cure', en: 'Cure / Treatment', mr: 'उपचार', hi: 'इलाज / उपचार', hint: { en: 'Will treatment work?', mr: 'उपचार यशस्वी?', hi: 'क्या उपचार सफल होगा?' } },
+    { key: 'surgery', en: 'Surgery', mr: 'शस्त्रक्रिया', hi: 'शल्य चिकित्सा', hint: { en: 'Will surgery succeed?', mr: 'शस्त्रक्रिया यशस्वी?', hi: 'क्या ऑपरेशन सफल होगा?' } },
   ]},
-  { group: { en: 'Travel & Property', mr: 'प्रवास आणि मालमत्ता' }, items: [
-    { key: 'travel', en: 'Travel', mr: 'प्रवास', hint: { en: 'Will journey happen?', mr: 'प्रवास होईल?' } },
-    { key: 'travel_safety', en: 'Travel Safety', mr: 'प्रवास सुरक्षा', hint: { en: 'Will journey be safe?', mr: 'प्रवास सुरक्षित?' } },
-    { key: 'foreign_travel', en: 'Foreign Travel', mr: 'परदेश प्रवास', hint: { en: 'Visa, settle abroad?', mr: 'व्हिसा, परदेश?' } },
-    { key: 'property', en: 'Property / House', mr: 'मालमत्ता', hint: { en: 'Will I buy/sell?', mr: 'खरेदी/विक्री होईल?' } },
-    { key: 'vehicle', en: 'Vehicle', mr: 'वाहन', hint: { en: 'Will I get a vehicle?', mr: 'वाहन मिळेल?' } },
+  { group: { en: 'Travel & Property', mr: 'प्रवास आणि मालमत्ता', hi: 'यात्रा और संपत्ति' }, items: [
+    { key: 'travel', en: 'Travel', mr: 'प्रवास', hi: 'यात्रा', hint: { en: 'Will journey happen?', mr: 'प्रवास होईल?', hi: 'क्या यात्रा होगी?' } },
+    { key: 'travel_safety', en: 'Travel Safety', mr: 'प्रवास सुरक्षा', hi: 'यात्रा सुरक्षा', hint: { en: 'Will journey be safe?', mr: 'प्रवास सुरक्षित?', hi: 'क्या यात्रा सुरक्षित रहेगी?' } },
+    { key: 'foreign_travel', en: 'Foreign Travel', mr: 'परदेश प्रवास', hi: 'विदेश यात्रा', hint: { en: 'Visa, settle abroad?', mr: 'व्हिसा, परदेश?', hi: 'वीज़ा, विदेश में बसना?' } },
+    { key: 'property', en: 'Property / House', mr: 'मालमत्ता', hi: 'संपत्ति / मकान', hint: { en: 'Will I buy/sell?', mr: 'खरेदी/विक्री होईल?', hi: 'क्या खरीद/बिक्री होगी?' } },
+    { key: 'vehicle', en: 'Vehicle', mr: 'वाहन', hi: 'वाहन', hint: { en: 'Will I get a vehicle?', mr: 'वाहन मिळेल?', hi: 'क्या वाहन मिलेगा?' } },
   ]},
-  { group: { en: 'Legal', mr: 'कायदेशीर' }, items: [
-    { key: 'legal', en: 'Legal / Court', mr: 'कायदेशीर', hint: { en: 'Will I win the case?', mr: 'केस जिंकेन?' } },
-    { key: 'imprisonment', en: 'Imprisonment', mr: 'कारावास', hint: { en: 'Will they be jailed?', mr: 'तुरुंगवास होईल?' } },
-    { key: 'election', en: 'Election / Competition', mr: 'निवडणूक', hint: { en: 'Will I/they win?', mr: 'जिंकतील का?' } },
+  { group: { en: 'Legal', mr: 'कायदेशीर', hi: 'कानूनी' }, items: [
+    { key: 'legal', en: 'Legal / Court', mr: 'कायदेशीर', hi: 'कानूनी / अदालत', hint: { en: 'Will I win the case?', mr: 'केस जिंकेन?', hi: 'क्या मैं मुकदमा जीतूंगा?' } },
+    { key: 'imprisonment', en: 'Imprisonment', mr: 'कारावास', hi: 'कारावास', hint: { en: 'Will they be jailed?', mr: 'तुरुंगवास होईल?', hi: 'क्या उन्हें जेल होगी?' } },
+    { key: 'election', en: 'Election / Competition', mr: 'निवडणूक', hi: 'चुनाव / प्रतियोगिता', hint: { en: 'Will I/they win?', mr: 'जिंकतील का?', hi: 'क्या मैं/वे जीतेंगे?' } },
   ]},
-  { group: { en: 'Other', mr: 'इतर' }, items: [
-    { key: 'lost_item', en: 'Lost Item', mr: 'हरवलेली वस्तू', hint: { en: 'Will I find it?', mr: 'सापडेल का?' } },
-    { key: 'war', en: 'War / Conflict', mr: 'युद्ध / संघर्ष', hint: { en: 'Will war/conflict end?', mr: 'युद्ध संपेल?' } },
-    { key: 'seva', en: 'Seva / Spiritual Service', mr: 'सेवा / आध्यात्मिक सेवा', hint: { en: 'Guru seva, dharma work?', mr: 'गुरु सेवा, धर्म कार्य?' } },
-    { key: 'general', en: 'General', mr: 'सामान्य', hint: { en: 'Any yes/no question', mr: 'कोणताही प्रश्न' } },
+  { group: { en: 'Other', mr: 'इतर', hi: 'अन्य' }, items: [
+    { key: 'lost_item', en: 'Lost Item', mr: 'हरवलेली वस्तू', hi: 'खोई हुई वस्तु', hint: { en: 'Will I find it?', mr: 'सापडेल का?', hi: 'क्या वह मिलेगी?' } },
+    { key: 'war', en: 'War / Conflict', mr: 'युद्ध / संघर्ष', hi: 'युद्ध / संघर्ष', hint: { en: 'Will war/conflict end?', mr: 'युद्ध संपेल?', hi: 'क्या युद्ध/संघर्ष समाप्त होगा?' } },
+    { key: 'seva', en: 'Seva / Spiritual Service', mr: 'सेवा / आध्यात्मिक सेवा', hi: 'सेवा / आध्यात्मिक सेवा', hint: { en: 'Guru seva, dharma work?', mr: 'गुरु सेवा, धर्म कार्य?', hi: 'गुरु सेवा, धर्म कार्य?' } },
+    { key: 'general', en: 'General', mr: 'सामान्य', hi: 'सामान्य', hint: { en: 'Any yes/no question', mr: 'कोणताही प्रश्न', hi: 'कोई भी हाँ/नहीं प्रश्न' } },
   ]},
 ];
 
@@ -304,8 +305,8 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
   const [question, setQuestion] = useState('');
   const [questionType, setQuestionType] = useState('yesno');
   const [options, setOptions] = useState([
-    lang === 'mr' ? 'हो' : 'Yes',
-    lang === 'mr' ? 'नाही' : 'No',
+    tr(lang, 'Yes', 'हो', 'हाँ'),
+    tr(lang, 'No', 'नाही', 'नहीं'),
   ]);
   const [horaryNumber, setHoraryNumber] = useState('');
   const [questionCategory, setQuestionCategory] = useState('');
@@ -330,14 +331,14 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
 
   useEffect(() => {
     if (questionType === 'yesno') {
-      setOptions([lang === 'mr' ? 'हो' : 'Yes', lang === 'mr' ? 'नाही' : 'No']);
+      setOptions([tr(lang, 'Yes', 'हो', 'हाँ'), tr(lang, 'No', 'नाही', 'नहीं')]);
     }
   }, [lang, questionType]);
 
   const handleTypeChange = (type) => {
     setQuestionType(type);
     if (type === 'yesno') {
-      setOptions([lang === 'mr' ? 'हो' : 'Yes', lang === 'mr' ? 'नाही' : 'No']);
+      setOptions([tr(lang, 'Yes', 'हो', 'हाँ'), tr(lang, 'No', 'नाही', 'नहीं')]);
     } else {
       setOptions(['', '', '']);
     }
@@ -388,7 +389,7 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
               : 'bg-white/5 text-white/50 border-r border-white/10 hover:bg-white/10'
           }`}
         >
-          {lang === 'mr' ? 'अंक शास्त्र' : 'Ank Shastra'}
+          {tr(lang, 'Ank Shastra', 'अंक शास्त्र', 'अंक शास्त्र')}
         </button>
         <button
           onClick={() => handleModeChange('kp')}
@@ -398,7 +399,7 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
               : 'bg-white/5 text-white/50 border-l border-white/10 hover:bg-white/10'
           }`}
         >
-          {lang === 'mr' ? 'केपी होरारी' : 'KP Horary'}
+          {tr(lang, 'KP Horary', 'केपी होरारी', 'केपी होरारी')}
         </button>
       </div>
 
@@ -419,27 +420,27 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
         <>
           <div>
             <label className="flex items-center gap-2 text-purple-300 text-sm font-medium mb-2">
-              {lang === 'mr' ? 'होरारी क्रमांक (1-249)' : 'Horary Number (1-249)'}
+              {tr(lang, 'Horary Number (1-249)', 'होरारी क्रमांक (1-249)', 'होरारी संख्या (1-249)')}
               <span className="relative group cursor-help">
                 <span className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-purple-400/50 text-purple-300 text-[10px] leading-none select-none">?</span>
                 <div className="absolute left-0 top-6 z-50 hidden group-hover:block w-80 bg-[#1a1025] border border-purple-500/30 rounded-xl shadow-2xl p-4 text-xs text-white/80 leading-relaxed">
                   <div className="text-purple-300 font-semibold mb-2">
-                    {lang === 'mr' ? 'प्रश्न कधी विचारावा?' : 'When to Ask a Question?'}
+                    {tr(lang, 'When to Ask a Question?', 'प्रश्न कधी विचारावा?', 'प्रश्न कब पूछें?')}
                   </div>
                   <div className="space-y-2">
-                    <p><span className="text-purple-200 font-medium">{lang === 'mr' ? 'KP पद्धती:' : 'KP System:'}</span>{' '}{lang === 'mr' ? 'दिवसाची वेळ, वार किंवा तिथी यांचे कोणतेही बंधन नाही. न्यायाधीशाच्या वेळेत सत्य प्रकट होते.' : 'No restrictions on time of day, day of week, or lunar phase. Truth reveals itself through the Ruling Planets at the moment of judgment.'}</p>
-                    <p><span className="text-purple-200 font-medium">{lang === 'mr' ? 'परंपरागत नियम (ज्योतिष ग्रंथ):' : 'Traditional rules (classic texts):'}</span></p>
+                    <p><span className="text-purple-200 font-medium">{tr(lang, 'KP System:', 'KP पद्धती:', 'KP पद्धति:')}</span>{' '}{tr(lang, 'No restrictions on time of day, day of week, or lunar phase. Truth reveals itself through the Ruling Planets at the moment of judgment.', 'दिवसाची वेळ, वार किंवा तिथी यांचे कोणतेही बंधन नाही. न्यायाधीशाच्या वेळेत सत्य प्रकट होते.', 'दिन का समय, वार या तिथि का कोई बंधन नहीं है। निर्णय के क्षण में शासक ग्रहों द्वारा सत्य स्वयं प्रकट होता है।')}</p>
+                    <p><span className="text-purple-200 font-medium">{tr(lang, 'Traditional rules (classic texts):', 'परंपरागत नियम (ज्योतिष ग्रंथ):', 'पारंपरिक नियम (ज्योतिष ग्रंथ):')}</span></p>
                     <ul className="list-disc pl-3 space-y-1 text-white/60">
-                      <li>{lang === 'mr' ? 'सकाळची वेळ उत्तम; दुपार, संध्याकाळ, रात्र टाळावी' : 'Morning preferred; avoid afternoon, twilight & night'}</li>
-                      <li>{lang === 'mr' ? 'पूर्व किंवा उत्तर दिशेकडे तोंड करून विचारावे' : 'Face east or north when asking'}</li>
-                      <li>{lang === 'mr' ? 'स्मशानभूमी, रुग्णालय, कत्तलखाना यांसारख्या ठिकाणी विचारणे टाळा' : 'Avoid asking in graveyards, hospitals, slaughterhouses'}</li>
-                      <li>{lang === 'mr' ? 'वारावर कोणतेही बंधन नाही; तिथी किंवा चंद्र कलेवर बंधन नाही' : 'No restriction on day of week, tithi, or lunar phase'}</li>
+                      <li>{tr(lang, 'Morning preferred; avoid afternoon, twilight & night', 'सकाळची वेळ उत्तम; दुपार, संध्याकाळ, रात्र टाळावी', 'सुबह का समय उत्तम; दोपहर, संध्या और रात से बचें')}</li>
+                      <li>{tr(lang, 'Face east or north when asking', 'पूर्व किंवा उत्तर दिशेकडे तोंड करून विचारावे', 'पूर्व या उत्तर दिशा की ओर मुख करके पूछें')}</li>
+                      <li>{tr(lang, 'Avoid asking in graveyards, hospitals, slaughterhouses', 'स्मशानभूमी, रुग्णालय, कत्तलखाना यांसारख्या ठिकाणी विचारणे टाळा', 'श्मशान, अस्पताल, कसाईखाने जैसी जगहों पर पूछने से बचें')}</li>
+                      <li>{tr(lang, 'No restriction on day of week, tithi, or lunar phase', 'वारावर कोणतेही बंधन नाही; तिथी किंवा चंद्र कलेवर बंधन नाही', 'वार पर कोई बंधन नहीं; तिथि या चंद्र कला पर भी बंधन नहीं')}</li>
                     </ul>
-                    <p><span className="text-purple-200 font-medium">{lang === 'mr' ? 'जातकाची प्रामाणिकता:' : 'Querist sincerity:'}</span>{' '}{lang === 'mr' ? 'प्रश्न मनापासून असेल तरच उत्तर खरे निघते. ग्रह स्वतःच खरे-खोटे दाखवतात.' : 'Only a sincere question yields a true answer. The Ruling Planets reveal authenticity automatically.'}</p>
-                    <p><span className="text-purple-200 font-medium">{lang === 'mr' ? 'महत्त्वाचा नियम:' : 'One hard rule:'}</span>{' '}{lang === 'mr' ? '249 पेक्षा जास्त क्रमांक दिल्यास इच्छा पूर्ण होणार नाही असे KP म्हणतात.' : 'KP states: if the querist gives a number above 249, the matter will not materialise.'}</p>
+                    <p><span className="text-purple-200 font-medium">{tr(lang, 'Querist sincerity:', 'जातकाची प्रामाणिकता:', 'जातक की ईमानदारी:')}</span>{' '}{tr(lang, 'Only a sincere question yields a true answer. The Ruling Planets reveal authenticity automatically.', 'प्रश्न मनापासून असेल तरच उत्तर खरे निघते. ग्रह स्वतःच खरे-खोटे दाखवतात.', 'सच्चे मन से पूछे गए प्रश्न का ही उत्तर सही होता है। शासक ग्रह स्वयं सच-झूठ प्रकट कर देते हैं।')}</p>
+                    <p><span className="text-purple-200 font-medium">{tr(lang, 'One hard rule:', 'महत्त्वाचा नियम:', 'एक सख्त नियम:')}</span>{' '}{tr(lang, 'KP states: if the querist gives a number above 249, the matter will not materialise.', '249 पेक्षा जास्त क्रमांक दिल्यास इच्छा पूर्ण होणार नाही असे KP म्हणतात.', 'KP के अनुसार: यदि जातक 249 से अधिक संख्या बताए, तो कार्य पूरा नहीं होगा।')}</p>
                   </div>
                   <div className="mt-2 pt-2 border-t border-white/10 text-white/30 text-[10px]">
-                    {lang === 'mr' ? 'स्रोत: KP Reader VI — होरारी ज्योतिष (के.एस. कृष्णमूर्ती)' : 'Source: KP Reader VI — Horary Astrology (K.S. Krishnamurti)'}
+                    {tr(lang, 'Source: KP Reader VI — Horary Astrology (K.S. Krishnamurti)', 'स्रोत: KP Reader VI — होरारी ज्योतिष (के.एस. कृष्णमूर्ती)', 'स्रोत: KP Reader VI — होरारी ज्योतिष (के.एस. कृष्णमूर्ति)')}
                   </div>
                 </div>
               </span>
@@ -455,16 +456,17 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
                 className="w-32 bg-white/5 border border-purple-500/30 rounded-lg p-3 text-white text-center text-lg font-bold placeholder-white/30 focus:border-purple-400/60 focus:outline-none"
               />
               <div className="text-white/40 text-xs leading-tight">
-                {lang === 'mr'
-                  ? 'जातकाला 1 ते 249 मधील कोणताही क्रमांक सांगायला सांगा'
-                  : 'Ask the querist to think of any number between 1 and 249'}
+                {tr(lang,
+                  'Ask the querist to think of any number between 1 and 249',
+                  'जातकाला 1 ते 249 मधील कोणताही क्रमांक सांगायला सांगा',
+                  'जातक से 1 से 249 के बीच कोई भी संख्या सोचने को कहें')}
               </div>
             </div>
           </div>
           {/* Question Type toggle */}
           <div>
             <label className="block text-purple-300 text-sm font-medium mb-2">
-              {lang === 'mr' ? 'प्रश्नाचा प्रकार' : 'Question Type'}
+              {tr(lang, 'Question Type', 'प्रश्नाचा प्रकार', 'प्रश्न का प्रकार')}
             </label>
             <div className="flex rounded-lg overflow-hidden border border-purple-500/20">
               <button
@@ -475,7 +477,7 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
                     : 'bg-white/5 text-white/40 border-r border-white/10 hover:bg-white/10'
                 }`}
               >
-                {lang === 'mr' ? 'हे होईल का?' : 'Will it happen?'}
+                {tr(lang, 'Will it happen?', 'हे होईल का?', 'क्या यह होगा?')}
               </button>
               <button
                 onClick={() => setKpQuestionType('timing')}
@@ -485,13 +487,13 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
                     : 'bg-white/5 text-white/40 border-l border-white/10 hover:bg-white/10'
                 }`}
               >
-                {lang === 'mr' ? 'हे कधी होईल?' : 'When will it happen?'}
+                {tr(lang, 'When will it happen?', 'हे कधी होईल?', 'यह कब होगा?')}
               </button>
             </div>
           </div>
           <div>
             <label className="block text-purple-300 text-sm font-medium mb-2">
-              {lang === 'mr' ? 'प्रश्न विषय' : 'Question Category'}
+              {tr(lang, 'Question Category', 'प्रश्न विषय', 'प्रश्न विषय')}
               <span className="text-red-400 ml-1">*</span>
             </label>
             <select
@@ -502,13 +504,13 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
               }`}
             >
               <option value="" disabled className="bg-gray-900 text-white/50">
-                {lang === 'mr' ? '-- प्रश्न प्रकार निवडा --' : '-- Select Category --'}
+                {tr(lang, '-- Select Category --', '-- प्रश्न प्रकार निवडा --', '-- प्रश्न का प्रकार चुनें --')}
               </option>
               {QUESTION_CATEGORY_GROUPS.map((g) => (
-                <optgroup key={g.group.en} label={lang === 'mr' ? g.group.mr : g.group.en} className="bg-gray-900 text-white">
+                <optgroup key={g.group.en} label={loc(lang, g.group)} className="bg-gray-900 text-white">
                   {g.items.map((cat) => (
                     <option key={cat.key} value={cat.key} className="bg-gray-900 text-white">
-                      {lang === 'mr' ? `${cat.mr} (${cat.hint.mr})` : `${cat.en} (${cat.hint.en})`}
+                      {`${loc(lang, cat)} (${loc(lang, cat.hint)})`}
                     </option>
                   ))}
                 </optgroup>
@@ -516,14 +518,15 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
             </select>
             {autoDetected && questionCategory && (
               <p className="text-red-400 text-xs mt-1">
-                {lang === 'mr'
-                  ? '⚠️ प्रश्न प्रकार स्वयं ओळखला. कृपया योग्य प्रकार तपासा.'
-                  : '⚠️ Category auto-detected. Please verify correct category.'}
+                {tr(lang,
+                  '⚠️ Category auto-detected. Please verify correct category.',
+                  '⚠️ प्रश्न प्रकार स्वयं ओळखला. कृपया योग्य प्रकार तपासा.',
+                  '⚠️ प्रश्न का प्रकार स्वतः पहचाना गया। कृपया सही प्रकार जांच लें।')}
               </p>
             )}
             {!questionCategory && question.trim() && (
               <p className="text-red-400/70 text-xs mt-1">
-                {lang === 'mr' ? 'कृपया प्रश्न प्रकार निवडा' : 'Please select a question category'}
+                {tr(lang, 'Please select a question category', 'कृपया प्रश्न प्रकार निवडा', 'कृपया प्रश्न का प्रकार चुनें')}
               </p>
             )}
             <button
@@ -531,28 +534,30 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
               onClick={() => setShowCategoryHelp(!showCategoryHelp)}
               className="mt-2 text-xs text-white/40 hover:text-white/70 bg-transparent border-none cursor-pointer transition-colors"
             >
-              {showCategoryHelp ? '▼' : '▶'} {lang === 'mr' ? '❓ प्रकार कसा निवडावा?' : '❓ How to choose category?'}
+              {showCategoryHelp ? '▼' : '▶'} {tr(lang, '❓ How to choose category?', '❓ प्रकार कसा निवडावा?', '❓ प्रकार कैसे चुनें?')}
             </button>
             {showCategoryHelp && (
               <div className="mt-2 text-xs text-white/60 bg-white/5 border border-white/10 rounded-lg p-3 space-y-2">
                 <p className="text-purple-300 font-medium">
-                  {lang === 'mr'
-                    ? 'KP होरारी नेहमी प्रश्नकर्त्याच्या दृष्टिकोनातून विश्लेषण करते.'
-                    : 'KP Horary always analyzes from YOUR perspective as the querist.'}
+                  {tr(lang,
+                    'KP Horary always analyzes from YOUR perspective as the querist.',
+                    'KP होरारी नेहमी प्रश्नकर्त्याच्या दृष्टिकोनातून विश्लेषण करते.',
+                    'KP होरारी हमेशा प्रश्नकर्ता के रूप में आपके दृष्टिकोण से विश्लेषण करती है।')}
                 </p>
                 <div>
-                  <p className="text-white/50 mb-1">{lang === 'mr' ? 'अमूर्त/जागतिक प्रश्नांसाठी, वैयक्तिक प्रभाव म्हणून विचारा:' : 'For abstract/world events, frame as personal impact:'}</p>
+                  <p className="text-white/50 mb-1">{tr(lang, 'For abstract/world events, frame as personal impact:', 'अमूर्त/जागतिक प्रश्नांसाठी, वैयक्तिक प्रभाव म्हणून विचारा:', 'अमूर्त/वैश्विक घटनाओं के लिए, व्यक्तिगत प्रभाव के रूप में पूछें:')}</p>
                   <div className="pl-2 space-y-0.5">
-                    <p className="text-red-400/70">✗ {lang === 'mr' ? '"युद्ध होईल का?"' : '"Will there be war?"'}</p>
-                    <p className="text-green-400/70">✓ {lang === 'mr' ? '"युद्धामुळे माझ्या सुरक्षिततेवर परिणाम होईल?" → प्रवास सुरक्षा' : '"Will the war affect my safety?" → Travel Safety'}</p>
-                    <p className="text-green-400/70">✓ {lang === 'mr' ? '"युद्धामुळे माझ्या व्यवसायावर परिणाम होईल?" → व्यवसाय' : '"Will the war impact my business?" → Business'}</p>
-                    <p className="text-green-400/70">✓ {lang === 'mr' ? '"सैन्यातील माझा मुलगा सुरक्षित आहे?" → आरोग्य' : '"Will my son in the army be safe?" → Health'}</p>
+                    <p className="text-red-400/70">✗ {tr(lang, '"Will there be war?"', '"युद्ध होईल का?"', '"क्या युद्ध होगा?"')}</p>
+                    <p className="text-green-400/70">✓ {tr(lang, '"Will the war affect my safety?" → Travel Safety', '"युद्धामुळे माझ्या सुरक्षिततेवर परिणाम होईल?" → प्रवास सुरक्षा', '"क्या युद्ध से मेरी सुरक्षा पर असर पड़ेगा?" → यात्रा सुरक्षा')}</p>
+                    <p className="text-green-400/70">✓ {tr(lang, '"Will the war impact my business?" → Business', '"युद्धामुळे माझ्या व्यवसायावर परिणाम होईल?" → व्यवसाय', '"क्या युद्ध से मेरे व्यापार पर असर पड़ेगा?" → व्यापार')}</p>
+                    <p className="text-green-400/70">✓ {tr(lang, '"Will my son in the army be safe?" → Health', '"सैन्यातील माझा मुलगा सुरक्षित आहे?" → आरोग्य', '"क्या सेना में मेरा बेटा सुरक्षित रहेगा?" → स्वास्थ्य')}</p>
                   </div>
                 </div>
                 <p className="text-white/40 border-t border-white/10 pt-2">
-                  {lang === 'mr'
-                    ? 'कोणताही प्रकार जुळत नसल्यास → "सामान्य" निवडा (गृह ११ = इच्छापूर्ती)'
-                    : 'If no category fits → select "General" (house 11 = fulfillment of desires)'}
+                  {tr(lang,
+                    'If no category fits → select "General" (house 11 = fulfillment of desires)',
+                    'कोणताही प्रकार जुळत नसल्यास → "सामान्य" निवडा (गृह ११ = इच्छापूर्ती)',
+                    'कोई प्रकार मेल न खाए तो → "सामान्य" चुनें (भाव 11 = इच्छापूर्ति)')}
                 </p>
               </div>
             )}
@@ -593,7 +598,7 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
               {t('optionsLabel')} ({options.length})
               {questionType === 'multi' && !allOptionsFilled && (
                 <span className="ml-2 text-saffron/70 text-xs font-normal">
-                  {lang === 'mr' ? '— सर्व पर्याय भरा' : '— fill all options'}
+                  {tr(lang, '— fill all options', '— सर्व पर्याय भरा', '— सभी विकल्प भरें')}
                 </span>
               )}
             </label>
@@ -610,8 +615,8 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
                     onChange={(e) => updateOption(i, e.target.value)}
                     placeholder={
                       questionType === 'yesno'
-                        ? (i === 0 ? (lang === 'mr' ? 'हो' : 'Yes') : (lang === 'mr' ? 'नाही' : 'No'))
-                        : `${t('optionPlaceholder')} ${i + 1} — ${lang === 'mr' ? 'नाव लिहा' : 'enter name'}`
+                        ? (i === 0 ? tr(lang, 'Yes', 'हो', 'हाँ') : tr(lang, 'No', 'नाही', 'नहीं'))
+                        : `${t('optionPlaceholder')} ${i + 1} — ${tr(lang, 'enter name', 'नाव लिहा', 'नाम लिखें')}`
                     }
                     disabled={questionType === 'yesno'}
                     className={`flex-1 border rounded-lg px-3 py-2 text-white placeholder-white/30 focus:border-gold/50 focus:outline-none text-sm transition-all ${
@@ -653,7 +658,7 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
         {isLoading
           ? t('calculating')
           : mode === 'kp'
-            ? (lang === 'mr' ? 'केपी विश्लेषण दाखवा' : 'Show KP Analysis')
+            ? tr(lang, 'Show KP Analysis', 'केपी विश्लेषण दाखवा', 'केपी विश्लेषण दिखाएं')
             : t('showKundali')}
       </button>
     </div>

@@ -1,8 +1,9 @@
 import { createContext, useContext, useState } from 'react';
 import en from './en.json';
 import mr from './mr.json';
+import hi from './hi.json';
 
-const locales = { en, mr };
+const locales = { en, mr, hi };
 const I18nContext = createContext();
 
 export function I18nProvider({ children }) {
@@ -20,8 +21,8 @@ export function I18nProvider({ children }) {
     });
   };
 
-  const t = (key) => locales[lang][key] || key;
-  const toggleLang = () => setLang((l) => (l === 'en' ? 'mr' : 'en'));
+  const t = (key) => locales[lang][key] || locales.en[key] || key;
+  const toggleLang = () => setLang((l) => (l === 'en' ? 'hi' : l === 'hi' ? 'mr' : 'en'));
 
   return (
     <I18nContext.Provider value={{ lang, setLang, t, toggleLang }}>

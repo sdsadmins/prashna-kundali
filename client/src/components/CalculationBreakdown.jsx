@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n';
+import { tr } from '../i18n/tr';
 
 export default function CalculationBreakdown({ calculation, rulingPlanets }) {
   const { t, lang } = useI18n();
@@ -28,10 +29,10 @@ export default function CalculationBreakdown({ calculation, rulingPlanets }) {
             >
               <span className="text-gold/60 w-6 font-bold">{rp.label || (i + 1)}</span>
               <span className="text-white/70">
-                {lang === 'mr' ? rp.slotMr : rp.slotEn}:
+                {tr(lang, rp.slotEn, rp.slotMr, rp.slotHi)}:
               </span>
               <span className="font-medium text-white">
-                {lang === 'mr' ? rp.planetMr : rp.planetEn}
+                {tr(lang, rp.planetEn, rp.planetMr, rp.planetHi)}
               </span>
               <span className="text-white/30">→</span>
               {rp.skipped ? (
@@ -71,7 +72,7 @@ export default function CalculationBreakdown({ calculation, rulingPlanets }) {
                       </span>
                       {step.stopped && (
                         <span className="text-saffron/60 text-xs ml-1">
-                          ({step.to} &lt; {calculation.optionsCount} {lang === 'mr' ? 'पसंती' : 'prefs'})
+                          ({step.to} &lt; {calculation.optionsCount} {tr(lang, 'prefs', 'पसंती', 'विकल्प')})
                         </span>
                       )}
                     </span>
@@ -80,9 +81,10 @@ export default function CalculationBreakdown({ calculation, rulingPlanets }) {
               </div>
               {digitReduction.stoppedEarly && (
                 <div className="text-xs text-white/30 mt-1 ml-[calc(theme(spacing.3)+theme(spacing.3))]">
-                  {lang === 'mr'
-                    ? `→ ${calculation.totalAnk} वापरत आहे (पुढील बेरीज पसंतीपेक्षा कमी)`
-                    : `→ Using ${digitReduction.reducedAnk === calculation.totalAnk ? calculation.totalAnk : digitReduction.steps[digitReduction.steps.length - 1]?.from || calculation.totalAnk} (further reduction < preferences)`}
+                  {tr(lang,
+                    `→ Using ${digitReduction.reducedAnk === calculation.totalAnk ? calculation.totalAnk : digitReduction.steps[digitReduction.steps.length - 1]?.from || calculation.totalAnk} (further reduction < preferences)`,
+                    `→ ${calculation.totalAnk} वापरत आहे (पुढील बेरीज पसंतीपेक्षा कमी)`,
+                    `→ ${calculation.totalAnk} का उपयोग हो रहा है (आगे का योग विकल्पों से कम)`)}
                 </div>
               )}
             </div>

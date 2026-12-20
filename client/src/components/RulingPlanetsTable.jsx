@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n';
+import { tr, loc } from '../i18n/tr';
 
 export default function RulingPlanetsTable({ rulingPlanets }) {
   const { t, lang } = useI18n();
@@ -18,7 +19,7 @@ export default function RulingPlanetsTable({ rulingPlanets }) {
               <th className="text-left py-2 px-3">#</th>
               <th className="text-left py-2 px-3">{t('status')}</th>
               <th className="text-left py-2 px-3">
-                {lang === 'mr' ? 'स्थान' : 'Slot'}
+                {tr(lang, 'Slot', 'स्थान', 'स्थान')}
               </th>
               <th className="text-left py-2 px-3">{t('planet')}</th>
               <th className="text-left py-2 px-3">{t('sign')}/{t('nakshatra')}</th>
@@ -48,22 +49,22 @@ export default function RulingPlanetsTable({ rulingPlanets }) {
                   )}
                 </td>
                 <td className="py-3 px-3 text-white/70">
-                  {lang === 'mr' ? rp.slotMr : rp.slotEn}
+                  {tr(lang, rp.slotEn, rp.slotMr, rp.slotHi)}
                 </td>
                 <td className="py-3 px-3 font-medium text-white">
-                  {lang === 'mr' ? rp.planetMr : rp.planetEn}
+                  {tr(lang, rp.planetEn, rp.planetMr, rp.planetHi)}
                   {rp.isRahuKetu && !rp.skipped && (
                     <span className="text-xs text-gold/50 ml-1">
-                      ({lang === 'mr' ? rp.rahuKetuResolution?.sign?.mr : rp.rahuKetuResolution?.sign?.en})
+                      ({loc(lang, rp.rahuKetuResolution?.sign)})
                     </span>
                   )}
                 </td>
                 <td className="py-3 px-3 text-white/50 text-xs">
-                  {rp.sign && (lang === 'mr' ? rp.sign.mr : rp.sign.en)}
+                  {rp.sign && loc(lang, rp.sign)}
                   {rp.nakshatra && (
-                    <>{rp.sign ? ' | ' : ''}{lang === 'mr' ? rp.nakshatra.mr : rp.nakshatra.en}</>
+                    <>{rp.sign ? ' | ' : ''}{loc(lang, rp.nakshatra)}</>
                   )}
-                  {rp.day && (lang === 'mr' ? rp.day.mr : rp.day.en)}
+                  {rp.day && loc(lang, rp.day)}
                 </td>
                 <td className="py-3 px-3 text-right">
                   <span className={`font-mono font-bold text-lg ${

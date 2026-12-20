@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { I18nProvider, useI18n } from './i18n/useI18n';
+import { tr, dateLocale } from './i18n/tr';
 import SplashScreen from './components/SplashScreen';
 import LanguageToggle from './components/LanguageToggle';
 import QuestionForm from './components/QuestionForm';
@@ -115,7 +116,7 @@ function AppContent() {
   };
 
   const timestamp = result?.timestamp
-    ? new Date(result.timestamp).toLocaleString(lang === 'mr' ? 'mr-IN' : 'en-IN')
+    ? new Date(result.timestamp).toLocaleString(dateLocale(lang))
     : null;
 
   return (
@@ -148,7 +149,7 @@ function AppContent() {
                 onClick={() => setResult(null)}
                 className="text-xs px-3 py-1.5 rounded-lg border border-gold/30 text-gold/70 hover:text-gold hover:border-gold/50 transition-all cursor-pointer"
               >
-                {lang === 'mr' ? '← नवीन प्रश्न' : '← New Question'}
+                {tr(lang, '← New Question', '← नवीन प्रश्न', '← नया प्रश्न')}
               </button>
             )}
             <div className="relative">
@@ -162,7 +163,7 @@ function AppContent() {
               >
                 <span>&#9679;</span>
                 {!location
-                  ? lang === 'mr' ? 'स्थान सेट करा' : 'Set location'
+                  ? tr(lang, 'Set location', 'स्थान सेट करा', 'स्थान सेट करें')
                   : locationName || t('locationDetected')}
                 <span className="text-white/20 ml-0.5">&#9998;</span>
               </button>
@@ -174,7 +175,7 @@ function AppContent() {
                       value={citySearch}
                       onChange={(e) => setCitySearch(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && searchCity()}
-                      placeholder={lang === 'mr' ? 'शहर शोधा...' : 'Search city...'}
+                      placeholder={tr(lang, 'Search city...', 'शहर शोधा...', 'शहर खोजें...')}
                       className="flex-1 bg-white/5 border border-white/10 rounded px-2 py-1.5 text-white text-xs focus:border-gold/50 focus:outline-none"
                       autoFocus
                     />
@@ -190,7 +191,7 @@ function AppContent() {
                     onClick={retryGeolocation}
                     className="w-full text-xs text-emerald-400/60 hover:text-emerald-400 cursor-pointer py-1 transition-colors"
                   >
-                    &#8853; {lang === 'mr' ? 'स्वयं शोध पुन्हा करा' : 'Retry auto-detect'}
+                    &#8853; {tr(lang, 'Retry auto-detect', 'स्वयं शोध पुन्हा करा', 'स्वचालित पहचान फिर से करें')}
                   </button>
                   {location && (
                     <div className="text-white/20 text-[10px] text-center mt-1">
@@ -199,9 +200,10 @@ function AppContent() {
                   )}
                   {locationError && (
                     <div className="text-red-400/80 text-[10px] mt-2 leading-tight">
-                      {lang === 'mr'
-                        ? 'अचूक गणनेसाठी तुमचे स्थान आवश्यक आहे. कृपया शहर शोधा.'
-                        : 'Your location is required for accurate calculation. Please search your city.'}
+                      {tr(lang,
+                        'Your location is required for accurate calculation. Please search your city.',
+                        'अचूक गणनेसाठी तुमचे स्थान आवश्यक आहे. कृपया शहर शोधा.',
+                        'सटीक गणना के लिए आपका स्थान आवश्यक है। कृपया अपना शहर खोजें।')}
                     </div>
                   )}
                 </div>
@@ -210,7 +212,7 @@ function AppContent() {
             <LanguageToggle />
             {__API_BASE__ && (
               <a href="/" className="text-white/30 hover:text-gold/70 text-xs transition-colors">
-                {lang === 'mr' ? 'कुंडली' : 'Kundali'}
+                {tr(lang, 'Kundali', 'कुंडली', 'कुंडली')}
               </a>
             )}
             <Link
@@ -218,8 +220,8 @@ function AppContent() {
               className="text-white/30 hover:text-gold/70 text-xs transition-colors"
             >
               {localStorage.getItem('admin_token')
-                ? (lang === 'mr' ? 'व्यवस्थापक' : 'Admin')
-                : (lang === 'mr' ? 'लॉगिन' : 'Login')}
+                ? tr(lang, 'Admin', 'व्यवस्थापक', 'व्यवस्थापक')
+                : tr(lang, 'Login', 'लॉगिन', 'लॉगिन')}
             </Link>
           </div>
         </header>
@@ -230,9 +232,10 @@ function AppContent() {
             onClick={() => setShowLocationInput(true)}
             className="mx-4 mb-2 px-4 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm text-center cursor-pointer hover:bg-red-500/15 transition-colors animate-pulse"
           >
-            {lang === 'mr'
-              ? 'अचूक गणनेसाठी तुमचे स्थान आवश्यक आहे. कृपया वरील बटणावर क्लिक करून शहर टाका.'
-              : 'Your location is required for accurate calculation. Click here or the location button above to set your city.'}
+            {tr(lang,
+              'Your location is required for accurate calculation. Click here or the location button above to set your city.',
+              'अचूक गणनेसाठी तुमचे स्थान आवश्यक आहे. कृपया वरील बटणावर क्लिक करून शहर टाका.',
+              'सटीक गणना के लिए आपका स्थान आवश्यक है। अपना शहर सेट करने के लिए यहाँ या ऊपर दिए स्थान बटन पर क्लिक करें।')}
           </div>
         )}
 
@@ -260,9 +263,10 @@ function AppContent() {
               <div className="mt-8 text-center">
                 <div className="text-6xl mb-4 opacity-10">&#9788;</div>
                 <p className="text-white/15 text-sm">
-                  {lang === 'mr'
-                    ? 'प्रश्न विचारा आणि "कुंडली दाखवा" वर क्लिक करा'
-                    : 'Ask a question and click "Show Kundali"'}
+                  {tr(lang,
+                    'Ask a question and click "Show Kundali"',
+                    'प्रश्न विचारा आणि "कुंडली दाखवा" वर क्लिक करा',
+                    'प्रश्न पूछें और "कुंडली दिखाएं" पर क्लिक करें')}
                 </p>
               </div>
             )}
@@ -276,7 +280,7 @@ function AppContent() {
             <div className="lg:w-1/2 xl:w-3/5 h-full flex flex-col">
               {/* Timestamp bar */}
               <div className="text-center text-xs text-white/30 py-2">
-                {lang === 'mr' ? 'गणना वेळ' : 'Calculated at'}: {timestamp}
+                {tr(lang, 'Calculated at', 'गणना वेळ', 'गणना का समय')}: {timestamp}
               </div>
               {/* Chart fills remaining space */}
               <div className="flex-1 px-2 pb-2">
@@ -296,13 +300,14 @@ function AppContent() {
                     onClick={() => setResult(null)}
                     className="w-full py-3 rounded-lg border border-purple-500/30 text-purple-300/70 hover:text-purple-300 hover:border-purple-500/50 transition-all cursor-pointer text-sm"
                   >
-                    {lang === 'mr' ? '← नवीन प्रश्न विचारा' : '← Ask New Question'}
+                    {tr(lang, '← Ask New Question', '← नवीन प्रश्न विचारा', '← नया प्रश्न पूछें')}
                   </button>
 
                   <div className="text-center text-white/10 text-xs pb-4">
-                    {lang === 'mr'
-                      ? 'केपी होरारी ज्योतिष पद्धती (KP Reader VI)'
-                      : 'KP Horary Astrology Method (KP Reader VI)'}
+                    {tr(lang,
+                      'KP Horary Astrology Method (KP Reader VI)',
+                      'केपी होरारी ज्योतिष पद्धती (KP Reader VI)',
+                      'केपी होरारी ज्योतिष पद्धति (KP Reader VI)')}
                   </div>
                 </>
               ) : (
@@ -341,14 +346,15 @@ function AppContent() {
                     onClick={() => setResult(null)}
                     className="w-full py-3 rounded-lg border border-gold/30 text-gold/70 hover:text-gold hover:border-gold/50 transition-all cursor-pointer text-sm"
                   >
-                    {lang === 'mr' ? '← नवीन प्रश्न विचारा' : '← Ask New Question'}
+                    {tr(lang, '← Ask New Question', '← नवीन प्रश्न विचारा', '← नया प्रश्न पूछें')}
                   </button>
 
                   {/* Footer */}
                   <div className="text-center text-white/10 text-xs pb-4">
-                    {lang === 'mr'
-                      ? 'केपी रुलिंग प्लॅनेट्स + अंक शास्त्र पद्धती'
-                      : 'KP Ruling Planets + Ank Shastra Method'}
+                    {tr(lang,
+                      'KP Ruling Planets + Ank Shastra Method',
+                      'केपी रुलिंग प्लॅनेट्स + अंक शास्त्र पद्धती',
+                      'केपी रूलिंग ग्रह + अंक शास्त्र पद्धति')}
                   </div>
                 </>
               )}

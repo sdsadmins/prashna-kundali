@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useI18n } from '../i18n/useI18n';
+import { tr, loc, dateLocale } from '../i18n/tr';
 
 function formatTime(isoString, lang) {
   if (!isoString) return '—';
-  return new Date(isoString).toLocaleTimeString(lang === 'mr' ? 'mr-IN' : 'en-IN', {
+  return new Date(isoString).toLocaleTimeString(dateLocale(lang), {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -82,19 +83,19 @@ export default function LiveLagnaBar({ location }) {
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-gold/15 border border-gold/30 flex items-center justify-center">
             <span className="text-gold text-sm font-bold">
-              {lang === 'mr' ? 'ल' : 'L'}
+              {tr(lang, 'L', 'ल', 'ल')}
             </span>
           </div>
           <div>
             <div className="text-gold font-bold text-sm">
-              {lang === 'mr' ? sign?.mr : sign?.en}
+              {loc(lang, sign)}
             </div>
             <div className="text-white/30 text-xs">
-              {formatDeg(lagnaData.degreeInSign)} &middot; {lang === 'mr' ? lagnaData.nakshatra?.mr : lagnaData.nakshatra?.en}
+              {formatDeg(lagnaData.degreeInSign)} &middot; {loc(lang, lagnaData.nakshatra)}
             </div>
             {lagnaData.moonNakshatra && (
               <div className="text-saffron/50 text-xs">
-                {lang === 'mr' ? 'चंद्र' : 'Moon'}: {lang === 'mr' ? lagnaData.moonNakshatra?.mr : lagnaData.moonNakshatra?.en}
+                {tr(lang, 'Moon', 'चंद्र', 'चंद्र')}: {loc(lang, lagnaData.moonNakshatra)}
               </div>
             )}
           </div>
@@ -123,7 +124,7 @@ export default function LiveLagnaBar({ location }) {
             {remainingMin !== null ? `${remainingMin} ${t('minutes')}` : '—'}
           </div>
           <div className="text-white/30 text-xs">
-            {lang === 'mr' ? 'पुढे' : 'next'}: {lang === 'mr' ? nextSign?.mr : nextSign?.en}
+            {tr(lang, 'next', 'पुढे', 'आगे')}: {loc(lang, nextSign)}
           </div>
         </div>
       </div>

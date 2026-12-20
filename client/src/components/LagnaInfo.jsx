@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useI18n } from '../i18n/useI18n';
+import { tr, loc, dateLocale } from '../i18n/tr';
 
 function formatTime(isoString, lang) {
   if (!isoString) return '—';
-  return new Date(isoString).toLocaleTimeString(lang === 'mr' ? 'mr-IN' : 'en-IN', {
+  return new Date(isoString).toLocaleTimeString(dateLocale(lang), {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -35,15 +36,10 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
 
   if (!lagnaInfo) return null;
 
-  const signEn = lagnaInfo.sign?.en;
-  const signMr = lagnaInfo.sign?.mr;
-  const nakEn = lagnaInfo.nakshatra?.en;
-  const nakMr = lagnaInfo.nakshatra?.mr;
   const nextSignEn = lagnaInfo.nextSign?.en;
-  const nextSignMr = lagnaInfo.nextSign?.mr;
 
   const calcTime = timestamp
-    ? new Date(timestamp).toLocaleTimeString(lang === 'mr' ? 'mr-IN' : 'en-IN', {
+    ? new Date(timestamp).toLocaleTimeString(dateLocale(lang), {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -73,7 +69,7 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
         <div className="flex items-center justify-between mb-2">
           <div>
             <span className="text-gold font-bold text-lg">
-              {lang === 'mr' ? signMr : signEn}
+              {loc(lang, lagnaInfo.sign)}
             </span>
             <span className="text-white/40 text-xs ml-2 font-mono">
               {formatDegree(lagnaInfo.degreeInSign)}
@@ -92,7 +88,7 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
         <div className="flex justify-between text-xs text-white/30 mb-1">
           <span>{startTime}</span>
           <span className="text-white/50">
-            {lang === 'mr' ? 'गणना' : 'calc'}: {calcTime}
+            {tr(lang, 'calc', 'गणना', 'गणना')}: {calcTime}
           </span>
           <span>{endTime}</span>
         </div>
@@ -106,11 +102,11 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
         {/* Next lagna */}
         {nextSignEn && (
           <div className="mt-2 text-xs text-white/30">
-            {lang === 'mr' ? 'पुढचे लग्न' : 'Next lagna'}:{' '}
+            {tr(lang, 'Next lagna', 'पुढचे लग्न', 'अगला लग्न')}:{' '}
             <span className="text-white/50 font-medium">
-              {lang === 'mr' ? nextSignMr : nextSignEn}
+              {loc(lang, lagnaInfo.nextSign)}
             </span>
-            {' '}({lang === 'mr' ? 'पासून' : 'from'} {endTime})
+            {' '}({tr(lang, 'from', 'पासून', 'से')} {endTime})
           </div>
         )}
       </div>
@@ -121,14 +117,14 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
         <div className="bg-white/3 rounded-lg p-3 border border-white/5">
           <div className="text-white/40 text-xs mb-1">{t('lagnaNak')}</div>
           <div className="text-white font-medium">
-            {lang === 'mr' ? nakMr : nakEn}
+            {loc(lang, lagnaInfo.nakshatra)}
           </div>
           <div className="text-white/30 text-xs">
-            {lang === 'mr' ? `पद ${lagnaInfo.pada}` : `Pada ${lagnaInfo.pada}`}
+            {tr(lang, `Pada ${lagnaInfo.pada}`, `पद ${lagnaInfo.pada}`, `चरण ${lagnaInfo.pada}`)}
           </div>
           {lagnaInfo.nextNakshatraChangeMinutes && (
             <div className="text-white/20 text-xs mt-1">
-              {lang === 'mr' ? 'बदल' : 'Change'}: ~{lagnaInfo.nextNakshatraChangeMinutes} {t('minutes')}
+              {tr(lang, 'Change', 'बदल', 'बदलाव')}: ~{lagnaInfo.nextNakshatraChangeMinutes} {t('minutes')}
             </div>
           )}
         </div>
@@ -137,14 +133,13 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
         <div className="bg-white/3 rounded-lg p-3 border border-saffron/15">
           <div className="text-saffron/60 text-xs mb-1">{t('moonNak')}</div>
           <div className="text-saffron font-medium">
-            {lang === 'mr'
-              ? lagnaInfo.moonNakshatra?.mr
-              : lagnaInfo.moonNakshatra?.en}
+            {loc(lang, lagnaInfo.moonNakshatra)}
           </div>
           <div className="text-white/30 text-xs">
-            {lang === 'mr'
-              ? `${lagnaInfo.moonSign?.mr} | पद ${lagnaInfo.moonPada || '—'}`
-              : `${lagnaInfo.moonSign?.en} | Pada ${lagnaInfo.moonPada || '—'}`}
+            {tr(lang,
+              `${lagnaInfo.moonSign?.en} | Pada ${lagnaInfo.moonPada || '—'}`,
+              `${lagnaInfo.moonSign?.mr} | पद ${lagnaInfo.moonPada || '—'}`,
+              `${loc(lang, lagnaInfo.moonSign)} | चरण ${lagnaInfo.moonPada || '—'}`)}
           </div>
         </div>
       </div>
@@ -153,7 +148,7 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
       <div className="mt-3 bg-white/3 rounded-lg p-3 border border-white/5 text-sm">
         <div className="flex justify-between items-center">
           <div>
-            <span className="text-white/40 text-xs">{lang === 'mr' ? 'एकूण अंश' : 'Total Degree'}: </span>
+            <span className="text-white/40 text-xs">{tr(lang, 'Total Degree', 'एकूण अंश', 'कुल अंश')}: </span>
             <span className="text-white font-mono font-medium">{formatDegree(lagnaInfo.degree)}</span>
           </div>
           <span className="text-white/20 text-xs">KP Ayanamsa</span>

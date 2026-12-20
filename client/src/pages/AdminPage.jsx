@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
+import { tr, loc, dateLocale } from '../i18n/tr';
 import KundaliChart3D from '../components/KundaliChart3D';
 import RulingPlanetsTable from '../components/RulingPlanetsTable';
 import CalculationBreakdown from '../components/CalculationBreakdown';
@@ -92,7 +93,7 @@ function LoginForm({ onLogin }) {
 function CalcDetail({ calc, onBack }) {
   const { lang } = useI18n();
   const timestamp = new Date(calc.timestamp).toLocaleString(
-    lang === 'mr' ? 'mr-IN' : 'en-IN'
+    dateLocale(lang)
   );
 
   return (
@@ -101,11 +102,11 @@ function CalcDetail({ calc, onBack }) {
         onClick={onBack}
         className="mb-4 text-gold/70 hover:text-gold text-sm flex items-center gap-1 cursor-pointer transition-colors"
       >
-        &larr; {lang === 'mr' ? 'यादीवर परत' : 'Back to list'}
+        &larr; {tr(lang, 'Back to list', 'यादीवर परत', 'सूची पर वापस')}
       </button>
 
       <div className="text-center text-xs text-white/30 mb-4">
-        {lang === 'mr' ? 'गणना वेळ' : 'Calculated at'}: {timestamp}
+        {tr(lang, 'Calculated at', 'गणना वेळ', 'गणना का समय')}: {timestamp}
       </div>
 
       {calc.mode === 'kp' ? (
@@ -185,7 +186,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
   useEffect(() => { fetchList(); }, []);
 
   const handleDelete = async (id) => {
-    const msg = lang === 'mr' ? 'ही गणना हटवायची?' : 'Delete this calculation?';
+    const msg = tr(lang, 'Delete this calculation?', 'ही गणना हटवायची?', 'यह गणना हटाएं?');
     if (!window.confirm(msg)) return;
     try {
       const res = await fetch(`${__API_BASE__}/api/admin/calculations?id=${id}`, {
@@ -220,7 +221,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
         setDetailError(data.error || `Server error (${res.status})`);
       }
     } catch {
-      setDetailError(lang === 'mr' ? 'नेटवर्क त्रुटी' : 'Network error');
+      setDetailError(tr(lang, 'Network error', 'नेटवर्क त्रुटी', 'नेटवर्क त्रुटि'));
     } finally {
       setDetailLoading(false);
     }
@@ -251,23 +252,23 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-gold text-lg font-bold">
-          {lang === 'mr' ? 'गणना इतिहास' : 'Calculation History'}
+          {tr(lang, 'Calculation History', 'गणना इतिहास', 'गणना इतिहास')}
           <span className="text-white/30 text-sm ml-2">({total})</span>
         </h2>
         <button
           onClick={() => fetchList(page)}
           className="text-xs text-white/40 hover:text-white/70 cursor-pointer transition-colors"
         >
-          &#8635; {lang === 'mr' ? 'रिफ्रेश' : 'Refresh'}
+          &#8635; {tr(lang, 'Refresh', 'रिफ्रेश', 'रीफ्रेश')}
         </button>
       </div>
 
       {/* Mode Tabs */}
       <div className="flex gap-1 mb-5 bg-white/5 rounded-lg p-1">
         {[
-          { key: 'all', en: 'All', mr: 'सर्व' },
-          { key: 'kp', en: 'KP Horary', mr: 'केपी होरारी' },
-          { key: 'ank', en: 'Ank Shastra', mr: 'अंक शास्त्र' },
+          { key: 'all', en: 'All', mr: 'सर्व', hi: 'सभी' },
+          { key: 'kp', en: 'KP Horary', mr: 'केपी होरारी', hi: 'केपी होरारी' },
+          { key: 'ank', en: 'Ank Shastra', mr: 'अंक शास्त्र', hi: 'अंक शास्त्र' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -282,14 +283,14 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                 : 'text-white/40 hover:text-white/60 hover:bg-white/5'
             }`}
           >
-            {lang === 'mr' ? tab.mr : tab.en}
+            {loc(lang, tab)}
           </button>
         ))}
       </div>
 
       {detailError && (
         <div className="mb-4 px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-center justify-between gap-3">
-          <span>{lang === 'mr' ? 'तपशील लोड करता आले नाहीत' : 'Could not load details'}: {detailError}</span>
+          <span>{tr(lang, 'Could not load details', 'तपशील लोड करता आले नाहीत', 'विवरण लोड नहीं हो सका')}: {detailError}</span>
           <button onClick={() => setDetailError(null)} className="text-red-400/60 hover:text-red-400 cursor-pointer">&#10005;</button>
         </div>
       )}
@@ -298,7 +299,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
         <div className="text-center text-white/30 py-12">Loading...</div>
       ) : calculations.length === 0 ? (
         <div className="text-center text-white/30 py-12">
-          {lang === 'mr' ? 'अद्याप कोणतीही गणना नाही' : 'No calculations yet'}
+          {tr(lang, 'No calculations yet', 'अद्याप कोणतीही गणना नाही', 'अभी तक कोई गणना नहीं')}
         </div>
       ) : (
         <>
@@ -308,19 +309,19 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                 <tr className="border-b border-gold/20 text-gold/70">
                   <th className="text-left py-2 px-3">#</th>
                   <th className="text-left py-2 px-3">
-                    {lang === 'mr' ? 'वेळ' : 'Time'}
+                    {tr(lang, 'Time', 'वेळ', 'समय')}
                   </th>
                   <th className="text-left py-2 px-3">
-                    {lang === 'mr' ? 'प्रश्न' : 'Question'}
+                    {tr(lang, 'Question', 'प्रश्न', 'प्रश्न')}
                   </th>
                   <th className="text-center py-2 px-3">
-                    {lang === 'mr' ? 'प्रकार' : 'Mode'}
+                    {tr(lang, 'Mode', 'प्रकार', 'प्रकार')}
                   </th>
                   <th className="text-center py-2 px-3">
-                    {lang === 'mr' ? 'उत्तर' : 'Answer'}
+                    {tr(lang, 'Answer', 'उत्तर', 'उत्तर')}
                   </th>
                   <th className="text-left py-2 px-3">
-                    {lang === 'mr' ? 'लग्न' : 'Lagna'}
+                    {tr(lang, 'Lagna', 'लग्न', 'लग्न')}
                   </th>
                   <th className="text-center py-2 px-3"></th>
                 </tr>
@@ -337,7 +338,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                     </td>
                     <td className="py-3 px-3 text-white/60 text-xs whitespace-nowrap">
                       {new Date(calc.timestamp).toLocaleString(
-                        lang === 'mr' ? 'mr-IN' : 'en-IN',
+                        dateLocale(lang),
                         { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }
                       )}
                     </td>
@@ -366,7 +367,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                     <td className="py-3 px-3 text-white/50 text-xs">
                       {calc.mode === 'kp'
                         ? `#${calc.horary_number || '—'} ${calc.question_category || ''}`
-                        : (lang === 'mr' ? calc.lagna_sign?.mr : calc.lagna_sign?.en)}
+                        : loc(lang, calc.lagna_sign)}
                     </td>
                     <td className="py-3 px-3 text-center">
                       <button
@@ -375,7 +376,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                           handleDelete(calc.id);
                         }}
                         className="text-red-400/40 hover:text-red-400 text-xs cursor-pointer transition-colors"
-                        title={lang === 'mr' ? 'हटवा' : 'Delete'}
+                        title={tr(lang, 'Delete', 'हटवा', 'हटाएं')}
                       >
                         &#10005;
                       </button>
@@ -451,11 +452,11 @@ export default function AdminPage() {
               to="/"
               className="text-gold/70 hover:text-gold text-sm flex items-center gap-1 transition-colors"
             >
-              &larr; {lang === 'mr' ? 'प्रश्न कुंडली' : 'Prashna Kundali'}
+              &larr; {tr(lang, 'Prashna Kundali', 'प्रश्न कुंडली', 'प्रश्न कुंडली')}
             </Link>
             <span className="text-white/10">|</span>
             <h1 className="text-white/70 text-sm font-medium">
-              {lang === 'mr' ? 'व्यवस्थापक' : 'Admin'}
+              {tr(lang, 'Admin', 'व्यवस्थापक', 'व्यवस्थापक')}
             </h1>
           </div>
           <div className="flex items-center gap-4">
@@ -464,21 +465,21 @@ export default function AdminPage() {
                 onClick={() => clearDetailRef.current?.()}
                 className="text-xs px-3 py-1.5 rounded-lg border border-gold/30 text-gold/70 hover:text-gold hover:border-gold/50 transition-all cursor-pointer"
               >
-                {lang === 'mr' ? '← यादीवर परत' : '← Back to list'}
+                {tr(lang, '← Back to list', '← यादीवर परत', '← सूची पर वापस')}
               </button>
             )}
             <Link
               to="/"
               className="text-xs px-3 py-1.5 rounded-lg border border-purple-500/30 text-purple-300/70 hover:text-purple-300 hover:border-purple-500/50 transition-all"
             >
-              {lang === 'mr' ? '+ नवीन प्रश्न' : '+ New Question'}
+              {tr(lang, '+ New Question', '+ नवीन प्रश्न', '+ नया प्रश्न')}
             </Link>
             <LanguageToggle />
             <button
               onClick={handleLogout}
               className="text-xs text-red-400/60 hover:text-red-400 cursor-pointer transition-colors"
             >
-              {lang === 'mr' ? 'बाहेर पडा' : 'Logout'}
+              {tr(lang, 'Logout', 'बाहेर पडा', 'लॉगआउट')}
             </button>
           </div>
         </header>
