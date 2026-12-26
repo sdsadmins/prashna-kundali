@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n';
+import Ico, { IC } from './Ico';
 import { tr, loc } from '../i18n/tr';
 
 function getOrdinalEn(n) {
@@ -38,9 +39,9 @@ export default function AnswerDisplay({ calculation, options, question }) {
       style={{ animationDelay: '1.2s' }}
     >
       <h3 className="text-gold glow-text text-lg font-bold mb-4 flex items-center justify-center gap-2">
-        <span className="text-2xl">&#10024;</span>
+        <Ico d={IC.sparkle} size={22} />
         {t('answerTitle')}
-        <span className="text-2xl">&#10024;</span>
+        <Ico d={IC.sparkle} size={22} />
       </h3>
 
       {/* Original question */}
@@ -88,7 +89,7 @@ export default function AnswerDisplay({ calculation, options, question }) {
               </span>
             </div>
             {i === answerIdx && (
-              <span className="ml-auto text-gold text-lg">&#10004;</span>
+              <Ico d={IC.check} size={18} className="ml-auto text-gold" />
             )}
           </div>
         ))}

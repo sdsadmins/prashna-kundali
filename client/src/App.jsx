@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import Ico, { IC } from './components/Ico';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { I18nProvider, useI18n } from './i18n/useI18n';
 import { tr, dateLocale } from './i18n/tr';
@@ -166,11 +167,11 @@ function AppContent() {
                 }`}
                 title={location ? `${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}` : ''}
               >
-                <span>&#9679;</span>
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
                 {!location
                   ? tr(lang, 'Set location', 'स्थान सेट करा', 'स्थान सेट करें')
                   : locationName || t('locationDetected')}
-                <span className="text-white/20 ml-0.5">&#9998;</span>
+                <Ico d={IC.pencil} size={11} className="text-white/30 ml-0.5" />
               </button>
               {showLocationInput && (
                 <div className="absolute left-3 right-3 sm:left-auto sm:right-0 top-full mt-2 sm:w-64 bg-[#0b0612] border border-white/10 rounded-lg p-3 shadow-xl z-50">
@@ -196,7 +197,7 @@ function AppContent() {
                     onClick={retryGeolocation}
                     className="w-full text-xs text-emerald-400/60 hover:text-emerald-400 cursor-pointer py-1 transition-colors"
                   >
-                    &#8853; {tr(lang, 'Retry auto-detect', 'स्वयं शोध पुन्हा करा', 'स्वचालित पहचान फिर से करें')}
+                    <Ico d={IC.locate} size={12} className="mr-1 -mt-0.5" />{tr(lang, 'Retry auto-detect', 'स्वयं शोध पुन्हा करा', 'स्वचालित पहचान फिर से करें')}
                   </button>
                   {location && (
                     <div className="text-white/20 text-[10px] text-center mt-1">
@@ -266,7 +267,7 @@ function AppContent() {
             {/* Empty state hint */}
             {!isLoading && formMode !== 'kp' && (
               <div className="mt-8 text-center">
-                <div className="text-6xl mb-4 opacity-10">&#9788;</div>
+                <div className="mb-4 opacity-10 flex justify-center"><Ico d={IC.sun} size={56} /></div>
                 <p className="text-white/15 text-sm">
                   {tr(lang,
                     'Ask a question and click "Show Kundali"',

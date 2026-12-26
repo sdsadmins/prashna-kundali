@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import Ico, { IC } from '../components/Ico';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
 import { tr, loc, dateLocale } from '../i18n/tr';
@@ -46,7 +47,7 @@ function LoginForm({ onLogin }) {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="card-glass p-8 w-full max-w-sm">
         <div className="text-center mb-6">
-          <div className="text-4xl mb-2" style={{ color: '#d4a017' }}>&#9788;</div>
+          <div className="mb-2 flex justify-center" style={{ color: '#d4a017' }}><Ico d={IC.sun} size={36} /></div>
           <h2 className="text-gold text-xl font-bold">Admin Login</h2>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -273,7 +274,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
           onClick={() => fetchList(page)}
           className="text-xs text-white/40 hover:text-white/70 cursor-pointer transition-colors"
         >
-          &#8635; {tr(lang, 'Refresh', 'रिफ्रेश', 'रीफ्रेश')}
+          <Ico d={IC.refresh} size={12} className="mr-1 -mt-0.5" />{tr(lang, 'Refresh', 'रिफ्रेश', 'रीफ्रेश')}
         </button>
       </div>
 
@@ -306,7 +307,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
       {detailError && (
         <div className="mb-4 px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-center justify-between gap-3">
           <span>{tr(lang, 'Could not load details', 'तपशील लोड करता आले नाहीत', 'विवरण लोड नहीं हो सका')}: {detailError}</span>
-          <button onClick={() => setDetailError(null)} className="text-red-400/60 hover:text-red-400 cursor-pointer">&#10005;</button>
+          <button onClick={() => setDetailError(null)} className="text-red-400/60 hover:text-red-400 cursor-pointer"><Ico d={IC.x} size={14} /></button>
         </div>
       )}
 
@@ -402,7 +403,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                         className="text-red-400/40 hover:text-red-400 text-xs cursor-pointer transition-colors"
                         title={tr(lang, 'Delete', 'हटवा', 'हटाएं')}
                       >
-                        &#10005;
+                        <Ico d={IC.x} size={12} />
                       </button>
                     </td>
                   </tr>

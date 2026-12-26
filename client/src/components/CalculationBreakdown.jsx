@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n';
+import Ico, { IC } from './Ico';
 import { tr } from '../i18n/tr';
 import { kpText } from '../i18n/kpText';
 
@@ -15,7 +16,7 @@ export default function CalculationBreakdown({ calculation, rulingPlanets }) {
   return (
     <div className="card-glass p-6 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
       <h3 className="text-gold glow-text text-lg font-bold mb-4 flex items-center gap-2">
-        <span className="text-2xl">&#9883;</span>
+        <Ico d={IC.calc} size={22} />
         {t('calculationTitle')}
       </h3>
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Ico, { IC } from './Ico';
 import { useI18n } from '../i18n/useI18n';
 import { tr, loc, dateLocale } from '../i18n/tr';
 
@@ -60,7 +61,7 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
   return (
     <div className="card-glass p-4 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
       <h3 className="text-gold glow-text text-sm font-bold mb-3 flex items-center gap-2">
-        <span className="text-lg">&#9788;</span>
+        <Ico d={IC.sun} size={18} />
         {t('lagnaInfoTitle')}
       </h3>
 
@@ -158,7 +159,7 @@ export default function LagnaInfo({ lagnaInfo, timestamp }) {
       {/* Same answer note */}
       <div className="mt-3 px-3 py-2 bg-gold/5 border border-gold/10 rounded-lg">
         <p className="text-gold/60 text-xs leading-relaxed">
-          &#9432; {t('sameAnswerNote')}
+          <Ico d={IC.info} size={12} className="mr-1 -mt-0.5" />{t('sameAnswerNote')}
         </p>
       </div>
     </div>

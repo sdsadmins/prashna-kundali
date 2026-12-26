@@ -1,4 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber';
+import Ico, { IC } from './Ico';
 import { OrbitControls, Text, Html } from '@react-three/drei';
 import { useRef, useState, useMemo } from 'react';
 import * as THREE from 'three';
@@ -290,7 +291,7 @@ function PlanetGlyph({ planetKey, position, isRulingPlanet, lang, scale = 1 }) {
         <Html position={[0, 0.5, 0]} center>
           <div className="bg-black/90 text-white text-xs px-2 py-1 rounded whitespace-nowrap border border-gold/30">
             {tr(lang, planetKey.charAt(0).toUpperCase() + planetKey.slice(1), PLANET_SYMBOLS_MR[planetKey], PLANET_SYMBOLS_HI[planetKey])}
-            {isRulingPlanet && <span className="text-gold ml-1">&#9733;</span>}
+            {isRulingPlanet && <Ico d={IC.star} size={11} className="text-gold ml-1 -mt-0.5" />}
           </div>
         </Html>
       )}

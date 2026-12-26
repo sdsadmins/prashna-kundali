@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Ico, { IC } from './Ico';
 import { useI18n } from '../i18n/useI18n';
 import { tr, loc } from '../i18n/tr';
 
@@ -59,7 +60,7 @@ export default function VerificationPanel({ chartData, timestamp, location }) {
   return (
     <div className="card-glass p-4 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
       <h3 className="text-white/50 text-sm font-bold mb-3 flex items-center gap-2">
-        <span className="text-lg">&#9881;</span>
+        <Ico d={IC.shield} size={18} />
         {t('verification')}
       </h3>
 
@@ -133,7 +134,7 @@ export default function VerificationPanel({ chartData, timestamp, location }) {
       {prokeralaData && !prokeralaData.success && (
         <div className="mt-3 px-3 py-2 bg-saffron/5 border border-saffron/10 rounded-lg">
           <p className="text-saffron/60 text-xs leading-relaxed">
-            &#9432; {prokeralaData.note || t('sandboxNote')}
+            <Ico d={IC.info} size={12} className="mr-1 -mt-0.5" />{prokeralaData.note || t('sandboxNote')}
           </p>
         </div>
       )}

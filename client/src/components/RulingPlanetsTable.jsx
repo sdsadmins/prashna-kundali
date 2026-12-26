@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n';
+import Ico, { IC } from './Ico';
 import { tr, loc } from '../i18n/tr';
 
 export default function RulingPlanetsTable({ rulingPlanets }) {
@@ -9,7 +10,7 @@ export default function RulingPlanetsTable({ rulingPlanets }) {
   return (
     <div className="card-glass p-6 animate-fade-in-up">
       <h3 className="text-gold glow-text text-lg font-bold mb-4 flex items-center gap-2">
-        <span className="text-2xl">&#9795;</span>
+        <Ico d={IC.planet} size={22} />
         {t('rulingPlanetsTitle')}
       </h3>
       <div className="overflow-x-auto">
@@ -38,12 +39,12 @@ export default function RulingPlanetsTable({ rulingPlanets }) {
                 <td className="py-3 px-3">
                   {rp.skipped ? (
                     <span className="inline-flex items-center gap-1 text-red-400 text-xs bg-red-400/10 px-2 py-0.5 rounded-full">
-                      <span>&#10006;</span>
+                      <Ico d={IC.x} size={12} />
                       {rp.isRetrograde ? t('retrograde') : t('skipped')}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-emerald-400 text-xs bg-emerald-400/10 px-2 py-0.5 rounded-full">
-                      <span>&#10004;</span>
+                      <Ico d={IC.check} size={12} />
                       {t('active')}
                     </span>
                   )}
