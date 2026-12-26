@@ -141,14 +141,14 @@ function AppContent() {
       {/* Main content */}
       <div className="relative z-10">
         {/* Header */}
-        <header className="flex items-center justify-between px-6 py-4">
+        <header className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 sm:px-6 py-3 sm:py-4">
           <div>
-            <h1 className="text-3xl font-bold text-gold glow-text tracking-wide">
+            <h1 className="text-xl sm:text-3xl font-bold text-gold glow-text tracking-wide whitespace-nowrap">
               ॥ {t('appTitle')} ॥
             </h1>
-            <p className="text-white/40 text-sm mt-1">{t('appSubtitle')}</p>
+            <p className="text-white/40 text-xs sm:text-sm mt-0.5 sm:mt-1">{t('appSubtitle')}</p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2">
             {result && (
               <button
                 onClick={() => setResult(null)}
@@ -157,7 +157,7 @@ function AppContent() {
                 {tr(lang, '← New Question', '← नवीन प्रश्न', '← नया प्रश्न')}
               </button>
             )}
-            <div className="relative">
+            <div className="sm:relative">
               <button
                 onClick={() => setShowLocationInput(!showLocationInput)}
                 className={`text-xs flex items-center gap-1 cursor-pointer transition-colors ${
@@ -173,7 +173,7 @@ function AppContent() {
                 <span className="text-white/20 ml-0.5">&#9998;</span>
               </button>
               {showLocationInput && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-black/90 border border-white/10 rounded-lg p-3 shadow-xl z-50">
+                <div className="absolute left-3 right-3 sm:left-auto sm:right-0 top-full mt-2 sm:w-64 bg-[#0b0612] border border-white/10 rounded-lg p-3 shadow-xl z-50">
                   <div className="flex gap-2 mb-2">
                     <input
                       type="text"
@@ -181,15 +181,15 @@ function AppContent() {
                       onChange={(e) => setCitySearch(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && searchCity()}
                       placeholder={tr(lang, 'Search city...', 'शहर शोधा...', 'शहर खोजें...')}
-                      className="flex-1 bg-white/5 border border-white/10 rounded px-2 py-1.5 text-white text-xs focus:border-gold/50 focus:outline-none"
+                      className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded px-2 py-1.5 text-white text-base sm:text-xs focus:border-gold/50 focus:outline-none"
                       autoFocus
                     />
                     <button
                       onClick={searchCity}
                       disabled={citySearching}
-                      className="px-2 py-1.5 bg-gold/20 border border-gold/30 rounded text-gold text-xs cursor-pointer hover:bg-gold/30 disabled:opacity-50"
+                      className="px-3 sm:px-2 py-1.5 bg-gold/20 border border-gold/30 rounded text-gold text-base sm:text-xs cursor-pointer hover:bg-gold/30 disabled:opacity-50"
                     >
-                      {citySearching ? '...' : '&#8594;'}
+                      {citySearching ? '...' : '\u2192'}
                     </button>
                   </div>
                   <button
@@ -280,9 +280,9 @@ function AppContent() {
 
         {/* After results: full-width two-column layout */}
         {result && (
-          <div className="flex flex-col lg:flex-row h-[calc(100vh-80px)]">
-            {/* Left panel: Chart (full height) */}
-            <div className="lg:w-1/2 xl:w-3/5 h-full flex flex-col">
+          <div className="flex flex-col lg:flex-row lg:h-[calc(100vh-80px)]">
+            {/* Chart: left and full height on wide screens, below the answer on phones */}
+            <div className="order-2 lg:order-1 lg:w-1/2 xl:w-3/5 h-[70vh] lg:h-full flex flex-col">
               {/* Timestamp bar */}
               <div className="text-center text-xs text-white/30 py-2">
                 {tr(lang, 'Calculated at', 'गणना वेळ', 'गणना का समय')}: {timestamp}
@@ -294,7 +294,7 @@ function AppContent() {
             </div>
 
             {/* Right panel: scrollable details */}
-            <div className="lg:w-1/2 xl:w-2/5 h-full overflow-y-auto px-4 py-2 space-y-4">
+            <div className="order-1 lg:order-2 lg:w-1/2 xl:w-2/5 lg:h-full lg:overflow-y-auto px-4 py-2 space-y-4">
               {result.mode === 'kp' ? (
                 <>
                   <MethodsPanel methods={result.methods} tally={result.methodTally} consensus={result.consensus} />
