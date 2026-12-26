@@ -3,6 +3,20 @@ import { useI18n } from '../i18n/useI18n';
 import { tr, dateLocale } from '../i18n/tr';
 import { kpText } from '../i18n/kpText';
 
+// Monochrome line icons (no emoji): colour comes from the parent text colour
+const Ico = ({ d, size = 14, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    strokeLinecap="round" strokeLinejoin="round" className={`inline-block flex-shrink-0 ${className}`} aria-hidden="true">
+    {d.split('|').map((x, i) => <path key={i} d={x} />)}
+  </svg>
+);
+const IC = {
+  alert: 'M12 3 2.5 20h19L12 3z|M12 10v4|M12 17.2v.3',
+  timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z|M12 9v4l2.5 1.5|M9.5 2.5h5',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z|M12 2.5v2|M12 19.5v2|M2.5 12h2|M19.5 12h2|M5.3 5.3l1.4 1.4|M17.3 17.3l1.4 1.4|M5.3 18.7l1.4-1.4|M17.3 6.7l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+};
+
 const PLANET_NAMES = {
   en: { sun: 'Sun', moon: 'Moon', mars: 'Mars', mercury: 'Mercury', jupiter: 'Jupiter', venus: 'Venus', saturn: 'Saturn', rahu: 'Rahu', ketu: 'Ketu' },
   mr: { sun: 'रवी', moon: 'चंद्र', mars: 'मंगळ', mercury: 'बुध', jupiter: 'गुरू', venus: 'शुक्र', saturn: 'शनी', rahu: 'राहू', ketu: 'केतू' },
@@ -237,7 +251,8 @@ export default function KPResultPanel({ result }) {
           {borderline && (
             <div className="mb-3 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-center">
               <span className="text-yellow-400 text-[10px] font-medium">
-                {tr(lang, '⚠ Borderline Sub Lord', '⚠ सीमावर्ती उप-स्वामी', '⚠ सीमावर्ती उप स्वामी')}
+                <Ico d={IC.alert} size={11} className="mr-1 -mt-0.5" />
+                {tr(lang, 'Borderline Sub Lord', 'सीमावर्ती उप-स्वामी', 'सीमावर्ती उप स्वामी')}
               </span>
               <span className="text-white/40 text-[10px] ml-1">
                 — {tr(
@@ -337,7 +352,8 @@ export default function KPResultPanel({ result }) {
           {borderline && (
             <div className="mt-3 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-center">
               <span className="text-yellow-400 text-[10px] font-medium">
-                {tr(lang, '⚠ Borderline Sub Lord', '⚠ सीमावर्ती उप-स्वामी', '⚠ सीमावर्ती उप स्वामी')}
+                <Ico d={IC.alert} size={11} className="mr-1 -mt-0.5" />
+                {tr(lang, 'Borderline Sub Lord', 'सीमावर्ती उप-स्वामी', 'सीमावर्ती उप स्वामी')}
               </span>
               <span className="text-white/40 text-[10px] ml-1">
                 — {tr(
@@ -377,7 +393,8 @@ export default function KPResultPanel({ result }) {
           {borderline && (
             <div className="mt-3 mx-auto max-w-sm px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-center">
               <div className="text-yellow-400 text-xs font-medium mb-0.5">
-                {tr(lang, '⚠ Borderline Sub Lord', '⚠ सीमावर्ती उप-स्वामी', '⚠ सीमावर्ती उप स्वामी')}
+                <Ico d={IC.alert} size={11} className="mr-1 -mt-0.5" />
+                {tr(lang, 'Borderline Sub Lord', 'सीमावर्ती उप-स्वामी', 'सीमावर्ती उप स्वामी')}
               </div>
               <div className="text-white/50 text-[10px] leading-relaxed">
                 {tr(
@@ -463,7 +480,7 @@ export default function KPResultPanel({ result }) {
           <div className={`card-glass p-3 ${s.bg} border ${s.border}`}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-base">⏱</span>
+                <span className="text-white/60"><Ico d={IC.timer} size={18} /></span>
                 <div>
                   <div className="text-white/50 text-[10px] uppercase tracking-wider">
                     {tr(lang, 'Speed of Realization', 'घटनेचा वेग', 'घटना की गति')}
@@ -512,10 +529,10 @@ export default function KPResultPanel({ result }) {
             // Timing layers with convergence indicator
             const layers = [];
             if (hasDasha) layers.push({ key: 'dasha', color: 'purple', icon: '◈' });
-            if (hasSun) layers.push({ key: 'sun', color: 'amber', icon: '☉' });
-            if (hasMoon) layers.push({ key: 'moon', color: 'blue', icon: '☽' });
+            if (hasSun) layers.push({ key: 'sun', color: 'amber', icon: 'sun' });
+            if (hasMoon) layers.push({ key: 'moon', color: 'blue', icon: 'moon' });
             if (hasShookshma) layers.push({ key: 'shookshma', color: 'emerald', icon: '◉' });
-            if (method === 'moon-day-match') layers.push({ key: 'moon-only', color: 'blue', icon: '☽' });
+            if (method === 'moon-day-match') layers.push({ key: 'moon-only', color: 'blue', icon: 'moon' });
 
             return (
               <div className="space-y-2.5">
@@ -535,7 +552,7 @@ export default function KPResultPanel({ result }) {
                 {/* Sun Transit */}
                 {hasSun && (
                   <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xs">☉</div>
+                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xs"><Ico d={IC.sun} size={13} /></div>
                     <div className="flex-1 flex justify-between items-center">
                       <div>
                         <div className="text-white/50 text-[10px] uppercase tracking-wider">{tr(lang, 'Sun Transit → Month', 'सूर्य गोचर → महिना', 'सूर्य गोचर → महीना')}</div>
@@ -553,7 +570,7 @@ export default function KPResultPanel({ result }) {
                 {/* Moon + Day Lord */}
                 {(hasMoon || method === 'moon-day-match') && (
                   <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 text-xs">☽</div>
+                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 text-xs"><Ico d={IC.moon} size={13} /></div>
                     <div className="flex-1 flex justify-between items-center">
                       <div>
                         <div className="text-white/50 text-[10px] uppercase tracking-wider">{tr(lang, 'Moon + Day Lord → Day', 'चंद्र + वारनाथ → दिवस', 'चंद्र + वार स्वामी → दिन')}</div>
@@ -669,7 +686,7 @@ export default function KPResultPanel({ result }) {
                             <div className="flex items-center gap-2 flex-shrink-0">
                               {pd.speedAligned && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-medium" title={tr(lang, 'Aligned with speed of realization', 'घटनेच्या वेगाशी संरेखित', 'घटना की गति से संरेखित')}>
-                                  ⏱ {tr(lang, 'aligned', 'संरेखित', 'संरेखित')}
+                                  <Ico d={IC.timer} size={10} className="mr-0.5 -mt-0.5" />{tr(lang, 'aligned', 'संरेखित', 'संरेखित')}
                                 </span>
                               )}
                               {pct !== null && (

@@ -2,6 +2,22 @@ import { useState, useEffect } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import { tr, loc, hiName } from '../i18n/tr';
 
+// Monochrome line icons (no emoji): colour comes from the parent text colour
+const Ico = ({ d, size = 14, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    strokeLinecap="round" strokeLinejoin="round" className={`inline-block flex-shrink-0 ${className}`} aria-hidden="true">
+    {d.split('|').map((p, i) => <path key={i} d={p} />)}
+  </svg>
+);
+const IC = {
+  alert: 'M12 3 2.5 20h19L12 3z|M12 10v4|M12 17.2v.3',
+  help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8|M12 16.7v.3',
+  chevron: 'M9 6l6 6-6 6',
+  x: 'M6 6l12 12|M18 6 6 18',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z|M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5|M8 7.5h8',
+};
+
 const PLANET_NAMES = {
   sun: { en: 'Sun', mr: 'रवी', hi: 'सूर्य' },
   moon: { en: 'Moon', mr: 'चंद्र', hi: 'चंद्र' },
@@ -84,7 +100,7 @@ function CollapsibleSection({ title, defaultOpen = false, children }) {
         className="w-full flex items-center justify-between px-4 py-3 bg-white/5 hover:bg-white/8 transition-colors cursor-pointer text-left"
       >
         <span className="text-sm font-medium text-purple-300">{title}</span>
-        <span className="text-white/30 text-xs">{open ? '▾' : '▸'}</span>
+        <span className="text-white/30"><Ico d={IC.chevron} size={14} className={`transition-transform ${open ? 'rotate-90' : ''}`} /></span>
       </button>
       {open && <div className="p-4">{children}</div>}
     </div>
@@ -179,10 +195,11 @@ export default function KPReferencePanel() {
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between px-5 py-3 cursor-pointer hover:bg-white/5 transition-colors rounded-lg"
       >
-        <span className="text-sm font-medium text-purple-300/70">
-          {tr(lang, '📖 Reference Tables (Lords & Sub-Lords)', '📖 संदर्भ सारण्या (राशी, नक्षत्र, उप-स्वामी)', '📖 संदर्भ तालिकाएँ (राशि, नक्षत्र, उप स्वामी)')}
+        <span className="text-sm font-medium text-purple-300/70 flex items-center gap-2 text-left">
+          <Ico d={IC.book} size={16} />
+          {tr(lang, 'Reference Tables (Lords & Sub-Lords)', 'संदर्भ सारण्या (राशी, नक्षत्र, उप-स्वामी)', 'संदर्भ तालिकाएँ (राशि, नक्षत्र, उप स्वामी)')}
         </span>
-        <span className="text-white/30 text-xs">{open ? '▾' : '▸'}</span>
+        <span className="text-white/30"><Ico d={IC.chevron} size={14} className={`transition-transform ${open ? 'rotate-90' : ''}`} /></span>
       </button>
 
       {open && (

@@ -2,6 +2,22 @@ import { useState, useEffect } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import { tr, loc } from '../i18n/tr';
 
+// Monochrome line icons (no emoji): colour comes from the parent text colour
+const Ico = ({ d, size = 14, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    strokeLinecap="round" strokeLinejoin="round" className={`inline-block flex-shrink-0 ${className}`} aria-hidden="true">
+    {d.split('|').map((p, i) => <path key={i} d={p} />)}
+  </svg>
+);
+const IC = {
+  alert: 'M12 3 2.5 20h19L12 3z|M12 10v4|M12 17.2v.3',
+  help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8|M12 16.7v.3',
+  chevron: 'M9 6l6 6-6 6',
+  x: 'M6 6l12 12|M18 6 6 18',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z|M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5|M8 7.5h8',
+};
+
 // Grouped categories with bilingual labels and dropdown hints
 const QUESTION_CATEGORY_GROUPS = [
   { group: { en: 'Personal & Family', mr: 'वैयक्तिक आणि कुटुंब', hi: 'व्यक्तिगत और परिवार' }, items: [
@@ -538,11 +554,12 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
               ))}
             </select>
             {autoDetected && questionCategory && (
-              <p className="text-red-400 text-xs mt-1">
+              <p className="text-red-400 text-xs mt-1 flex items-start gap-1.5">
+                <Ico d={IC.alert} className="mt-0.5" />
                 {tr(lang,
-                  '⚠️ Category auto-detected. Please verify correct category.',
-                  '⚠️ प्रश्न प्रकार स्वयं ओळखला. कृपया योग्य प्रकार तपासा.',
-                  '⚠️ प्रश्न का प्रकार स्वतः पहचाना गया। कृपया सही प्रकार जांच लें।')}
+                  'Category auto-detected. Please verify correct category.',
+                  'प्रश्न प्रकार स्वयं ओळखला. कृपया योग्य प्रकार तपासा.',
+                  'प्रश्न का प्रकार स्वतः पहचाना गया। कृपया सही प्रकार जांच लें।')}
               </p>
             )}
             {!questionCategory && question.trim() && (
@@ -553,9 +570,12 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
             <button
               type="button"
               onClick={() => setShowCategoryHelp(!showCategoryHelp)}
-              className="mt-2 text-xs text-white/40 hover:text-white/70 bg-transparent border-none cursor-pointer transition-colors"
+              aria-expanded={showCategoryHelp}
+              className="mt-2 inline-flex items-center gap-1.5 py-1 text-xs text-white/40 hover:text-white/70 bg-transparent border-none cursor-pointer transition-colors"
             >
-              {showCategoryHelp ? '▼' : '▶'} {tr(lang, '❓ How to choose category?', '❓ प्रकार कसा निवडावा?', '❓ प्रकार कैसे चुनें?')}
+              <Ico d={IC.help} />
+              {tr(lang, 'How to choose category?', 'प्रकार कसा निवडावा?', 'प्रकार कैसे चुनें?')}
+              <Ico d={IC.chevron} size={12} className={`transition-transform ${showCategoryHelp ? 'rotate-90' : ''}`} />
             </button>
             {showCategoryHelp && (
               <div className="mt-2 text-xs text-white/60 bg-white/5 border border-white/10 rounded-lg p-3 space-y-2">
@@ -568,10 +588,10 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
                 <div>
                   <p className="text-white/50 mb-1">{tr(lang, 'For abstract/world events, frame as personal impact:', 'अमूर्त/जागतिक प्रश्नांसाठी, वैयक्तिक प्रभाव म्हणून विचारा:', 'अमूर्त/वैश्विक घटनाओं के लिए, व्यक्तिगत प्रभाव के रूप में पूछें:')}</p>
                   <div className="pl-2 space-y-0.5">
-                    <p className="text-red-400/70">✗ {tr(lang, '"Will there be war?"', '"युद्ध होईल का?"', '"क्या युद्ध होगा?"')}</p>
-                    <p className="text-green-400/70">✓ {tr(lang, '"Will the war affect my safety?" → Travel Safety', '"युद्धामुळे माझ्या सुरक्षिततेवर परिणाम होईल?" → प्रवास सुरक्षा', '"क्या युद्ध से मेरी सुरक्षा पर असर पड़ेगा?" → यात्रा सुरक्षा')}</p>
-                    <p className="text-green-400/70">✓ {tr(lang, '"Will the war impact my business?" → Business', '"युद्धामुळे माझ्या व्यवसायावर परिणाम होईल?" → व्यवसाय', '"क्या युद्ध से मेरे व्यापार पर असर पड़ेगा?" → व्यापार')}</p>
-                    <p className="text-green-400/70">✓ {tr(lang, '"Will my son in the army be safe?" → Health', '"सैन्यातील माझा मुलगा सुरक्षित आहे?" → आरोग्य', '"क्या सेना में मेरा बेटा सुरक्षित रहेगा?" → स्वास्थ्य')}</p>
+                    <p className="text-red-400/70"><Ico d={IC.x} size={12} className="mr-1" />{tr(lang, '"Will there be war?"', '"युद्ध होईल का?"', '"क्या युद्ध होगा?"')}</p>
+                    <p className="text-green-400/70"><Ico d={IC.check} size={12} className="mr-1" />{tr(lang, '"Will the war affect my safety?" → Travel Safety', '"युद्धामुळे माझ्या सुरक्षिततेवर परिणाम होईल?" → प्रवास सुरक्षा', '"क्या युद्ध से मेरी सुरक्षा पर असर पड़ेगा?" → यात्रा सुरक्षा')}</p>
+                    <p className="text-green-400/70"><Ico d={IC.check} size={12} className="mr-1" />{tr(lang, '"Will the war impact my business?" → Business', '"युद्धामुळे माझ्या व्यवसायावर परिणाम होईल?" → व्यवसाय', '"क्या युद्ध से मेरे व्यापार पर असर पड़ेगा?" → व्यापार')}</p>
+                    <p className="text-green-400/70"><Ico d={IC.check} size={12} className="mr-1" />{tr(lang, '"Will my son in the army be safe?" → Health', '"सैन्यातील माझा मुलगा सुरक्षित आहे?" → आरोग्य', '"क्या सेना में मेरा बेटा सुरक्षित रहेगा?" → स्वास्थ्य')}</p>
                   </div>
                 </div>
                 <p className="text-white/40 border-t border-white/10 pt-2">
@@ -651,7 +671,7 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
                       onClick={() => removeOption(i)}
                       className="flex-shrink-0 w-7 h-7 rounded-full bg-red-400/10 text-red-400/50 hover:text-red-400 hover:bg-red-400/20 flex items-center justify-center text-xs cursor-pointer transition-all"
                       title={t('removeOption')}
-                    >✕</button>
+                    ><Ico d={IC.x} size={12} /></button>
                   )}
                 </div>
               ))}
