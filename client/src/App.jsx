@@ -297,8 +297,9 @@ function AppContent() {
             <div className="lg:w-1/2 xl:w-2/5 h-full overflow-y-auto px-4 py-2 space-y-4">
               {result.mode === 'kp' ? (
                 <>
-                  <KPResultPanel result={result}
-                    afterVerdict={<MethodsPanel methods={result.methods} tally={result.methodTally} />} />
+                  <MethodsPanel methods={result.methods} tally={result.methodTally} consensus={result.consensus} />
+
+                  <KPResultPanel result={result} />
 
                   <KPReferencePanel />
 

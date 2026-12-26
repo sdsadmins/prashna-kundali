@@ -8,6 +8,7 @@ const { getSignFromDegree, getNakshatraFromDegree } = require('../server/service
 const { saveCalculation, initDb } = require('../server/services/db');
 const { calculateKPHorary } = require('../server/services/kpHorary');
 const { runAllMethods, tally } = require('../server/services/methods');
+const { buildConsensus } = require('../server/services/methods/consensus');
 
 module.exports = async (req, res) => {
   // CORS
@@ -69,6 +70,7 @@ module.exports = async (req, res) => {
         ...kpResult,
         methods,
         methodTally: tally(methods),
+        consensus: methods.length ? buildConsensus(methods) : null,
       };
       // Save to DB before responding (Vercel kills background work after res.end())
       // Aggressively strip debug/display-only fields to keep DB payload small (~5KB)

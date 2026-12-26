@@ -142,7 +142,7 @@ function HowItWorksTooltip({ lang }) {
   );
 }
 
-export default function KPResultPanel({ result, afterVerdict }) {
+export default function KPResultPanel({ result }) {
   const { lang } = useI18n();
   const [expanded, setExpanded] = useState({});
 
@@ -446,9 +446,6 @@ export default function KPResultPanel({ result, afterVerdict }) {
           )}
         </div>
       )}
-
-      {/* Other methods sit directly under the verdict */}
-      {afterVerdict}
 
       {/* Speed of Realization indicator */}
       {isYes && timing?.realizationSpeed && (() => {

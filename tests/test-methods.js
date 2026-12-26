@@ -199,5 +199,36 @@ console.log('\nAll seven together');
   for (const m of methods) console.log(`     ${m.id.padEnd(10)} ${String(m.verdict).padEnd(8)} ${String(m.strength).padEnd(7)} ${m.when ? m.when.from + ' → ' + m.when.to : ''}`);
 }
 
+console.log('\nConsensus');
+{
+  const { buildConsensus } = require('../server/services/methods/consensus');
+  const m = (id, verdict, strength, when) => ({ id, name: { en: id }, status: 'ok', verdict, strength, when: when || null });
+  const skip = (id) => ({ id, name: { en: id }, status: 'skipped', verdict: null, strength: null, when: null });
+  let c = buildConsensus([m('a', 'YES', 'strong'), m('b', 'YES', 'normal'), m('c', 'YES', 'normal'), m('d', 'YES', 'weak'), m('e', 'NO', 'weak'), m('f', 'UNCLEAR', 'weak'), skip('g')]);
+  ok('4 Yes vs 1 weak No → YES, strong agreement', c.verdict === 'YES' && c.agreement === 'strong', c);
+  ok('Counts: 4 yes, 1 no, 1 unclear, 6 used of 7', c.counts.yes === 4 && c.counts.no === 1 && c.counts.unclear === 1 && c.counts.used === 6 && c.counts.total === 7, c.counts);
+  ok('Dissent lists the No method', c.dissent.length === 1 && c.dissent[0].id === 'e');
+  c = buildConsensus([m('a', 'YES', 'normal'), m('b', 'YES', 'normal'), m('c', 'NO', 'normal'), m('d', 'NO', 'normal')]);
+  ok('2 vs 2 equal weight → SPLIT', c.verdict === 'SPLIT' && c.agreement === 'split' && c.when === null, c.verdict);
+  c = buildConsensus([m('a', 'YES', 'weak'), m('b', 'YES', 'weak'), m('c', 'NO', 'strong')]);
+  ok('Two weak Yes (2) vs one strong No (3) → NO: strength outweighs count', c.verdict === 'NO' && c.lean === -0.2, c);
+  c = buildConsensus([m('a', 'YES', 'strong'), m('b', 'YES', 'strong'), m('c', 'UNCLEAR', 'weak')]);
+  ok('Only two voting methods → SPLIT (too little to call)', c.verdict === 'SPLIT', c.verdict);
+  c = buildConsensus([m('a', 'NO', 'normal'), m('b', 'NO', 'normal'), m('c', 'NO', 'weak'), m('d', 'YES', 'weak', { from: '2027-01-01', to: '2027-01-05' })]);
+  ok('Combined No carries no date even if a Yes method had one', c.verdict === 'NO' && c.when === null, c);
+  c = buildConsensus([m('a', 'YES', 'normal', { from: '2027-03-01', to: '2027-06-30' }), m('b', 'YES', 'normal', { from: '2027-05-10', to: '2027-08-01' }), m('c', 'YES', 'weak')]);
+  ok('Overlapping windows → the overlap (10 May – 30 Jun)', c.when.kind === 'overlap' && c.when.from === '2027-05-10' && c.when.to === '2027-06-30', c.when);
+  c = buildConsensus([m('a', 'YES', 'normal', { from: '2027-03-01', to: '2027-03-10' }), m('b', 'YES', 'normal', { from: '2027-09-01', to: '2027-09-05' }), m('c', 'YES', 'weak')]);
+  ok('Windows that do not meet → full span, marked spread', c.when.kind === 'spread' && c.when.from === '2027-03-01' && c.when.to === '2027-09-05', c.when);
+  c = buildConsensus([m('a', 'YES', 'normal', { from: '2027-03-01', to: '2027-03-10' }), m('b', 'YES', 'normal'), m('c', 'YES', 'weak'), m('d', 'NO', 'weak', null)]);
+  ok('One dated method → its window, marked single', c.when.kind === 'single' && c.when.sources.length === 1, c.when);
+  c = buildConsensus([m('kp_horary', 'YES', 'normal', { from: '2027-01-09', to: '2027-01-09' }), m('kp_moment', 'YES', 'normal', { from: '2027-01-09', to: '2027-01-09' }), m('c', 'YES', 'weak')]);
+  ok('Two KP charts sharing a date → same-engine, not an independent overlap', c.when.kind === 'same-engine', c.when.kind);
+  c = buildConsensus([m('kp_horary', 'YES', 'normal', { from: '2027-01-01', to: '2027-01-20' }), m('tajika', 'YES', 'normal', { from: '2027-01-09', to: '2027-01-12' }), m('c', 'YES', 'weak')]);
+  ok('KP and Tajika windows meeting → overlap', c.when.kind === 'overlap' && c.when.from === '2027-01-09' && c.when.to === '2027-01-12', c.when);
+  c = buildConsensus([skip('a'), skip('b')]);
+  ok('Nothing usable → SPLIT, no crash', c.verdict === 'SPLIT' && c.counts.used === 0);
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

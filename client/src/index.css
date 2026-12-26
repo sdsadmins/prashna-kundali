@@ -77,3 +77,14 @@ body {
   animation: splash-orbit 3.5s ease-in-out infinite;
   animation-delay: var(--delay);
 }
+
+/* Combined-answer ring: draws in once from empty to its value */
+@keyframes consensus-ring-draw {
+  from { stroke-dashoffset: var(--ring-from); }
+}
+.consensus-ring {
+  animation: consensus-ring-draw 1100ms cubic-bezier(.2, .8, .2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .consensus-ring { animation: none; }
+}
