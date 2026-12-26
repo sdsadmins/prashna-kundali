@@ -9,6 +9,8 @@ import AnswerDisplay from '../components/AnswerDisplay';
 import LagnaInfo from '../components/LagnaInfo';
 import LanguageToggle from '../components/LanguageToggle';
 import KPResultPanel from '../components/KPResultPanel';
+import MethodsPanel from '../components/MethodsPanel';
+import { OutcomeCard, OutcomeChip, HitRates } from '../components/OutcomePanels';
 
 function LoginForm({ onLogin }) {
   const [username, setUsername] = useState('');
@@ -90,7 +92,7 @@ function LoginForm({ onLogin }) {
   );
 }
 
-function CalcDetail({ calc, onBack }) {
+function CalcDetail({ calc, onBack, token, onLogout, onOutcomeSaved }) {
   const { lang } = useI18n();
   const timestamp = new Date(calc.timestamp).toLocaleString(
     dateLocale(lang)
@@ -111,6 +113,8 @@ function CalcDetail({ calc, onBack }) {
 
       {calc.mode === 'kp' ? (
         <div className="space-y-4">
+          <OutcomeCard calcId={calc.id} initial={calc} token={token} onUnauthorized={onLogout} onSaved={onOutcomeSaved} />
+          <MethodsPanel methods={calc.methods} tally={calc.methodTally} consensus={calc.consensus} />
           <KPResultPanel result={calc} />
         </div>
       ) : (
@@ -179,6 +183,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
+    if (tab === 'rates') return;
     setPage(1);
     fetchList(1, tab);
   };
@@ -244,8 +249,17 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
       question: selectedCalc.question,
       options: selectedCalc.options,
       location: selectedCalc.location,
+      id: selectedCalc.id,
+      outcome: selectedCalc.outcome,
+      outcome_date: selectedCalc.outcome_date,
+      outcome_note: selectedCalc.outcome_note,
     };
-    return <CalcDetail calc={merged} onBack={() => setSelectedCalc(null)} />;
+    return (
+      <CalcDetail calc={merged} token={token} onLogout={onLogout}
+        onBack={() => setSelectedCalc(null)}
+        onOutcomeSaved={(saved) => setCalculations((prev) => prev.map((c) =>
+          (c.id === saved.id ? { ...c, outcome: saved.outcome, outcome_date: saved.outcome_date } : c)))} />
+    );
   }
 
   return (
@@ -269,6 +283,7 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
           { key: 'all', en: 'All', mr: 'सर्व', hi: 'सभी' },
           { key: 'kp', en: 'KP Horary', mr: 'केपी होरारी', hi: 'केपी होरारी' },
           { key: 'ank', en: 'Ank Shastra', mr: 'अंक शास्त्र', hi: 'अंक शास्त्र' },
+          { key: 'rates', en: 'Hit rates', mr: 'अचूकता', hi: 'सटीकता' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -295,7 +310,9 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
         </div>
       )}
 
-      {loading ? (
+      {activeTab === 'rates' ? (
+        <HitRates token={token} onUnauthorized={onLogout} />
+      ) : loading ? (
         <div className="text-center text-white/30 py-12">Loading...</div>
       ) : calculations.length === 0 ? (
         <div className="text-center text-white/30 py-12">
@@ -322,6 +339,9 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                   </th>
                   <th className="text-left py-2 px-3">
                     {tr(lang, 'Lagna', 'लग्न', 'लग्न')}
+                  </th>
+                  <th className="text-left py-2 px-3">
+                    {tr(lang, 'Outcome', 'निकाल', 'परिणाम')}
                   </th>
                   <th className="text-center py-2 px-3"></th>
                 </tr>
@@ -369,6 +389,9 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                       {calc.mode === 'kp'
                         ? `#${calc.horary_number || '—'} ${calc.question_category || ''}`
                         : loc(lang, calc.lagna_sign)}
+                    </td>
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      {calc.mode === 'kp' ? <OutcomeChip outcome={calc.outcome} lang={lang} /> : null}
                     </td>
                     <td className="py-3 px-3 text-center">
                       <button

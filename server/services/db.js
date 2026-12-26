@@ -41,6 +41,14 @@ async function initDb() {
       data JSONB
     )
   `;
+  // Outcome log: what actually happened, recorded later by an admin
+  await sql`
+    ALTER TABLE calculations
+      ADD COLUMN IF NOT EXISTS outcome TEXT,
+      ADD COLUMN IF NOT EXISTS outcome_date TEXT,
+      ADD COLUMN IF NOT EXISTS outcome_note TEXT,
+      ADD COLUMN IF NOT EXISTS outcome_at TIMESTAMPTZ
+  `;
   dbInitialized = true;
 }
 
@@ -68,7 +76,9 @@ async function getCalculations(page = 1, limit = 20, modeFilter = null) {
            data->>'questionCategory' as question_category,
            data->>'kpQuestionType' as kp_question_type,
            data->'yesNo'->>'verdict' as kp_verdict,
-           data->'subEntry'->>'number' as horary_number
+           data->'subEntry'->>'number' as horary_number,
+           data->'consensus'->>'verdict' as consensus_verdict,
+           outcome, outcome_date
            FROM calculations WHERE data->>'mode' = ${modeFilter} ORDER BY created_at DESC LIMIT ${limit} OFFSET ${offset}`,
     ]);
     return {
@@ -89,7 +99,9 @@ async function getCalculations(page = 1, limit = 20, modeFilter = null) {
          data->>'questionCategory' as question_category,
          data->>'kpQuestionType' as kp_question_type,
          data->'yesNo'->>'verdict' as kp_verdict,
-         data->'subEntry'->>'number' as horary_number
+         data->'subEntry'->>'number' as horary_number,
+         data->'consensus'->>'verdict' as consensus_verdict,
+         outcome, outcome_date
          FROM calculations ORDER BY created_at DESC LIMIT ${limit} OFFSET ${offset}`,
   ]);
 
@@ -112,4 +124,37 @@ async function deleteCalculation(id) {
   await sql`DELETE FROM calculations WHERE id = ${id}`;
 }
 
-module.exports = { initDb, saveCalculation, getCalculations, getCalculationById, deleteCalculation };
+/** Record (or clear, with outcome null) what actually happened to a question. */
+async function setOutcome(id, { outcome, outcomeDate, note }) {
+  const sql = getDb();
+  const rows = await sql`
+    UPDATE calculations
+       SET outcome = ${outcome},
+           outcome_date = ${outcome === 'happened' ? outcomeDate || null : null},
+           outcome_note = ${outcome ? note || null : null},
+           outcome_at = ${outcome ? new Date().toISOString() : null}
+     WHERE id = ${id}
+     RETURNING id, outcome, outcome_date, outcome_note, outcome_at
+  `;
+  return rows[0] || null;
+}
+
+/** Every question with a recorded outcome, with just the fields the hit-rate maths needs. */
+async function getJudgedRows() {
+  const sql = getDb();
+  return sql`
+    SELECT id, outcome, outcome_date,
+           data->>'mode' as mode,
+           data->'methods' as methods,
+           data->'consensus' as consensus,
+           data->'yesNo'->>'verdict' as kp_verdict,
+           data->'timing'->'bestPredictedDate' as best
+      FROM calculations
+     WHERE outcome IS NOT NULL
+  `;
+}
+
+/** For tests only: swap the query function. */
+function _setSqlForTest(fn) { sql = fn; dbInitialized = false; }
+
+module.exports = { setOutcome, getJudgedRows, _setSqlForTest, initDb, saveCalculation, getCalculations, getCalculationById, deleteCalculation };
