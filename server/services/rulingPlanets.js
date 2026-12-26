@@ -1,5 +1,6 @@
 const { PLANETS, DAY_LORDS, COMBUSTION_DEGREES } = require('../data/constants');
 const { getNakshatraFromDegree, getSignFromDegree } = require('./nakshatra');
+const { getVedicDay } = require('./localTime');
 
 /**
  * Check if a planet is combust (too close to Sun)
@@ -88,7 +89,10 @@ function calculateRulingPlanets(chartData) {
   const moonSignLord = moonSign.lord;
 
   // 4. Day Lord
-  const dayIndex = date.getDay(); // 0=Sunday
+  // Vedic weekday: sunrise to sunrise at the place of the question (not the server clock)
+  const hasPlace = Number.isFinite(chartData.latitude) && Number.isFinite(chartData.longitude);
+  const vedicDay = hasPlace ? getVedicDay(date, chartData.latitude, chartData.longitude) : null;
+  const dayIndex = vedicDay ? vedicDay.dayIndex : date.getDay(); // 0=Sunday
   const dayLord = DAY_LORDS[dayIndex].lord;
   const dayInfo = DAY_LORDS[dayIndex];
 
@@ -183,6 +187,7 @@ function calculateRulingPlanets(chartData) {
       moonSign: moonSign.sign,
       moonDegree: planets.moon.longitude,
       day: dayInfo,
+      sunrise: vedicDay ? vedicDay.sunrise : null,
     },
   };
 }

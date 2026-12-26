@@ -16,7 +16,79 @@ const { calculateEventTiming } = require('./kpTiming');
 const { getQuestionHouses } = require('../data/kpQuestionHouses');
 const { getSubByDegree, formatDMS } = require('../data/kpSubTable');
 const { getNakshatraFromDegree } = require('./nakshatra');
-const { SIGNS } = require('../data/constants');
+const { SIGNS, DAY_LORDS } = require('../data/constants');
+const { getVedicDay, resolveTzOffsetMinutes, formatOffset } = require('./localTime');
+
+const STABILITY_OFFSETS_MIN = [-5, 5];
+const STABLE_SPREAD_DAYS = 3;
+
+/** Where and when the question is asked: Vedic weekday and the asker's UTC offset. */
+function buildLocalContext(date, latitude, longitude, options) {
+  const vedicDay = getVedicDay(date, latitude, longitude);
+  const tz = resolveTzOffsetMinutes({
+    timeZone: options.timeZone,
+    tzOffsetMinutes: options.tzOffsetMinutes,
+    latitude, longitude, date,
+  });
+  return {
+    vedicDay,
+    tzOffsetMinutes: tz.offsetMinutes,
+    localTime: {
+      utcOffsetMinutes: tz.offsetMinutes,
+      utcOffset: formatOffset(tz.offsetMinutes),
+      source: tz.source,
+      timeZone: tz.source === 'timezone' ? options.timeZone : null,
+      vedicDay: DAY_LORDS[vedicDay.dayIndex].en,
+      vedicDayLord: DAY_LORDS[vedicDay.dayIndex].lord,
+      sunrise: vedicDay.sunrise,
+      dayMethod: vedicDay.method,
+    },
+  };
+}
+
+/**
+ * How much does the answer move if the question had been asked a few minutes
+ * earlier or later? The horary dasha calendar is anchored to the Moon's exact
+ * degree, so the predicted date can shift a lot on a small change of moment.
+ * A wide spread is reported as a window instead of a single date.
+ */
+function assessStability(base, recompute) {
+  const baseDate = base.timing && base.timing.bestPredictedDate ? base.timing.bestPredictedDate.date : null;
+  const samples = [{ offsetMinutes: 0, verdict: base.yesNo.verdict, date: baseDate }];
+  for (const off of STABILITY_OFFSETS_MIN) {
+    const r = recompute(off);
+    samples.push({
+      offsetMinutes: off,
+      verdict: r.yesNo.verdict,
+      date: r.timing && r.timing.bestPredictedDate ? r.timing.bestPredictedDate.date : null,
+    });
+  }
+  samples.sort((a, b) => a.offsetMinutes - b.offsetMinutes);
+
+  const dates = samples.map(x => x.date).filter(Boolean).sort();
+  const from = dates.length ? dates[0] : null;
+  const to = dates.length ? dates[dates.length - 1] : null;
+  const spreadDays = from ? Math.round((new Date(to) - new Date(from)) / 86400000) : null;
+  const verdictStable = samples.every(x => x.verdict === base.yesNo.verdict);
+  const dateStable = spreadDays !== null && spreadDays <= STABLE_SPREAD_DAYS;
+
+  // A date that moves when asked 5 minutes apart cannot be called high confidence
+  const best = base.timing && base.timing.bestPredictedDate;
+  if (best && !dateStable) {
+    if (best.confidencePct) best.confidencePct = Math.min(best.confidencePct, 50);
+    if (best.confidence === 'high') best.confidence = 'medium';
+    best.windowFrom = from;
+    best.windowTo = to;
+  }
+
+  return {
+    windowMinutes: Math.max(...STABILITY_OFFSETS_MIN),
+    verdictStable,
+    dateStable,
+    dateWindow: from ? { from, to, spreadDays } : null,
+    samples,
+  };
+}
 
 /**
  * Calculate a complete KP Horary chart.
@@ -26,9 +98,12 @@ const { SIGNS } = require('../data/constants');
  * @param {number} latitude - Location latitude
  * @param {number} longitude - Location longitude
  * @param {string} questionCategory - e.g. 'marriage', 'job', 'health'
+ * @param {Object} [options] - { timeZone, tzOffsetMinutes, stability }
  * @returns {Object} Complete KP Horary analysis
  */
-function calculateKPHorary(horaryNumber, date, latitude, longitude, questionCategory) {
+function calculateKPHorary(horaryNumber, date, latitude, longitude, questionCategory, options = {}) {
+  const local = buildLocalContext(date, latitude, longitude, options);
+
   // Step 1: Look up horary number → ascendant degree
   const subEntry = getSubByNumber(horaryNumber);
   const ascendant = subEntry.startDeg;
@@ -55,7 +130,7 @@ function calculateKPHorary(horaryNumber, date, latitude, longitude, questionCate
   // determines the chart cusps; the real-time rising sign determines ruling planets.
   const tropAscActual = calcTropicalAscendant(jd, latitude, longitude);
   const actualLagna = ((tropAscActual.ascendant - ayanamsa) % 360 + 360) % 360;
-  const rulingPlanets = calculateKPRulingPlanets(actualLagna, planets, date);
+  const rulingPlanets = calculateKPRulingPlanets(actualLagna, planets, date, local.vedicDay.dayIndex);
 
   // Step 6: Yes/No analysis
   const yesNo = analyzeYesNo(questionCategory, houses, planets, significators);
@@ -74,7 +149,8 @@ function calculateKPHorary(horaryNumber, date, latitude, longitude, questionCate
     dashaBalance,
     (rulingPlanets.rejected || []).map(r => r.planet),
     latitude,
-    longitude
+    longitude,
+    { tzOffsetMinutes: local.tzOffsetMinutes, timeZone: options.timeZone }
   );
 
   // Build planet details with house placement, nakshatra, sub-lord
@@ -96,7 +172,7 @@ function calculateKPHorary(horaryNumber, date, latitude, longitude, questionCate
     };
   }
 
-  return {
+  const result = {
     mode: 'kp',
     horaryNumber,
     subEntry: {
@@ -136,7 +212,16 @@ function calculateKPHorary(horaryNumber, date, latitude, longitude, questionCate
     date: date.toISOString(),
     latitude,
     longitude,
+    localTime: local.localTime,
   };
+
+  if (options.stability) {
+    result.stability = assessStability(result, (offMin) => calculateKPHorary(
+      horaryNumber, new Date(date.getTime() + offMin * 60000), latitude, longitude, questionCategory,
+      { ...options, stability: false }
+    ));
+  }
+  return result;
 }
 
 /**
@@ -154,7 +239,9 @@ function calculateKPHorary(horaryNumber, date, latitude, longitude, questionCate
  * @param {string} questionCategory - e.g. 'marriage', 'job', 'health'
  * @returns {Object} Complete KP chart analysis
  */
-function calculateKPMomentChart(date, latitude, longitude, questionCategory) {
+function calculateKPMomentChart(date, latitude, longitude, questionCategory, options = {}) {
+  const local = buildLocalContext(date, latitude, longitude, options);
+
   // Step 1: Calculate actual ascendant from time/location
   const jd = dateToJulianDay(date);
   const ayanamsa = getAyanamsa(jd);
@@ -177,7 +264,7 @@ function calculateKPMomentChart(date, latitude, longitude, questionCategory) {
   const significators = calculateAllSignificators(houses, planets);
 
   // Step 5: Ruling planets (same ascendant as chart, since it IS the actual lagna)
-  const rulingPlanets = calculateKPRulingPlanets(ascendant, planets, date);
+  const rulingPlanets = calculateKPRulingPlanets(ascendant, planets, date, local.vedicDay.dayIndex);
 
   // Step 6: Yes/No analysis
   const yesNo = analyzeYesNo(questionCategory, houses, planets, significators);
@@ -196,7 +283,8 @@ function calculateKPMomentChart(date, latitude, longitude, questionCategory) {
     dashaBalance,
     (rulingPlanets.rejected || []).map(r => r.planet),
     latitude,
-    longitude
+    longitude,
+    { tzOffsetMinutes: local.tzOffsetMinutes, timeZone: options.timeZone }
   );
 
   // Build planet details
@@ -218,7 +306,7 @@ function calculateKPMomentChart(date, latitude, longitude, questionCategory) {
     };
   }
 
-  return {
+  const result = {
     mode: 'kp_moment',
     horaryNumber: null,
     subEntry: {
@@ -258,7 +346,16 @@ function calculateKPMomentChart(date, latitude, longitude, questionCategory) {
     date: date.toISOString(),
     latitude,
     longitude,
+    localTime: local.localTime,
   };
+
+  if (options.stability) {
+    result.stability = assessStability(result, (offMin) => calculateKPMomentChart(
+      new Date(date.getTime() + offMin * 60000), latitude, longitude, questionCategory,
+      { ...options, stability: false }
+    ));
+  }
+  return result;
 }
 
 module.exports = {

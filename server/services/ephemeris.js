@@ -122,7 +122,7 @@ function getGeocentricLongitude(bodyName, time) {
   return Astronomy.Ecliptic(geo).elon;
 }
 
-function calcPlanetPosition(julianDay, planetName) {
+function computePlanetPosition(julianDay, planetName) {
   const ayanamsa = getAyanamsa(julianDay);
 
   if (planetName === 'rahu') {
@@ -157,26 +157,31 @@ function calcPlanetPosition(julianDay, planetName) {
   const time = jdToAstroTime(julianDay);
   const timePlus = jdToAstroTime(julianDay + 1 / 24);
 
-  // Geocentric tropical ecliptic longitude
-  const tropLong = getGeocentricLongitude(bodyName, time);
-  const tropLongPlus = getGeocentricLongitude(bodyName, timePlus);
-
-  // Get latitude and distance
-  let lat = 0, dist = 1.0;
+  // One ephemeris call gives longitude, latitude and distance together;
+  // a second call an hour later gives the speed.
+  let tropLong, lat = 0, dist = 1.0;
   if (planetName === 'sun') {
     const sunPos = Astronomy.SunPosition(time);
+    tropLong = sunPos.elon;
     lat = sunPos.elat;
-  } else if (planetName === 'moon') {
-    const geo = Astronomy.GeoMoon(time);
-    const ecl = Astronomy.Ecliptic(geo);
-    lat = ecl.elat;
-    dist = geo.Length();
   } else {
-    const geo = Astronomy.GeoVector(bodyName, time, true);
+    const geo = planetName === 'moon' ? Astronomy.GeoMoon(time) : Astronomy.GeoVector(bodyName, time, true);
     const ecl = Astronomy.Ecliptic(geo);
+    tropLong = ecl.elon;
     lat = ecl.elat;
     dist = geo.Length();
   }
+  // The Sun and Moon never turn retrograde, so the second call (for speed) is skipped for them.
+  if (planetName === 'sun' || planetName === 'moon') {
+    return {
+      longitude: ((tropLong - ayanamsa) % 360 + 360) % 360,
+      latitude: lat,
+      distance: dist,
+      speedLong: null,
+      isRetrograde: false,
+    };
+  }
+  const tropLongPlus = getGeocentricLongitude(bodyName, timePlus);
 
   const sidereal = ((tropLong - ayanamsa) % 360 + 360) % 360;
 
@@ -192,6 +197,21 @@ function calcPlanetPosition(julianDay, planetName) {
     speedLong: speed,
     isRetrograde: speed < 0,
   };
+}
+
+// Positions are pure functions of (planet, instant). The timing search asks for the same
+// instants many times, so results are kept in a bounded cache. Callers get a copy.
+const POSITION_CACHE = new Map();
+const POSITION_CACHE_MAX = 200000;
+function calcPlanetPosition(julianDay, planetName) {
+  const key = planetName + '|' + julianDay;
+  let pos = POSITION_CACHE.get(key);
+  if (!pos) {
+    pos = computePlanetPosition(julianDay, planetName);
+    if (POSITION_CACHE.size >= POSITION_CACHE_MAX) POSITION_CACHE.clear();
+    POSITION_CACHE.set(key, pos);
+  }
+  return { ...pos };
 }
 
 // ── All planet positions ────────────────────────────────────

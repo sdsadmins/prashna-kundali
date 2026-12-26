@@ -354,7 +354,8 @@ function Dashboard({ token, onLogout, onDetailChange, clearDetailRef }) {
                       {calc.mode === 'kp' ? (
                         <span className={`inline-flex items-center justify-center px-2 py-1 rounded text-xs font-bold ${
                           calc.kp_verdict?.startsWith('YES') ? 'bg-emerald-500/20 text-emerald-400' :
-                          calc.kp_verdict === 'NO' ? 'bg-red-500/20 text-red-400' : 'bg-white/10 text-white/50'
+                          calc.kp_verdict === 'NO' ? 'bg-red-500/20 text-red-400' :
+                          calc.kp_verdict === 'UNCLEAR' ? 'bg-slate-500/20 text-slate-300' : 'bg-white/10 text-white/50'
                         }`}>
                           {calc.kp_verdict || '—'}
                         </span>

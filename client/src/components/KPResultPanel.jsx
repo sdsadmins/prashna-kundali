@@ -13,7 +13,50 @@ const VERDICT_STYLES = {
   YES: { bg: 'from-emerald-500/20 to-emerald-900/10', border: 'border-emerald-500/40', text: 'text-emerald-400', label: { en: 'YES', mr: 'होय', hi: 'हाँ' } },
   YES_WITH_DELAY: { bg: 'from-yellow-500/20 to-yellow-900/10', border: 'border-yellow-500/40', text: 'text-yellow-400', label: { en: 'YES', mr: 'होय', hi: 'हाँ' } },
   NO: { bg: 'from-red-500/20 to-red-900/10', border: 'border-red-500/40', text: 'text-red-400', label: { en: 'NO', mr: 'नाही', hi: 'नहीं' } },
+  UNCLEAR: { bg: 'from-slate-500/20 to-slate-900/10', border: 'border-slate-400/40', text: 'text-slate-300', label: { en: 'UNCLEAR', mr: 'अस्पष्ट', hi: 'अस्पष्ट' } },
 };
+
+/** Shown when asking 5 minutes earlier or later would move the predicted date. */
+function DateWindowNote({ stability, lang }) {
+  const w = stability?.dateWindow;
+  if (!w || stability.dateStable || w.from === w.to) return null;
+  return (
+    <div className="mt-3 mx-auto max-w-sm px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-center">
+      <div className="text-amber-300 text-xs font-medium">
+        {tr(lang, 'Likely window', 'संभाव्य कालावधी', 'संभावित अवधि')}: {formatDateShort(w.from, lang)} – {formatDateShort(w.to, lang)}
+      </div>
+      <div className="text-white/40 text-[10px] mt-0.5">
+        {tr(
+          lang,
+          `The date moves by ${w.spreadDays} days if the question is asked ${stability.windowMinutes} minutes earlier or later. Read it as a window, not a fixed day.`,
+          `प्रश्न ${stability.windowMinutes} मिनिटे आधी किंवा नंतर विचारल्यास तारीख ${w.spreadDays} दिवसांनी बदलते. ही ठराविक तारीख नसून कालावधी समजा.`,
+          `प्रश्न ${stability.windowMinutes} मिनट पहले या बाद में पूछने पर तारीख ${w.spreadDays} दिन बदल जाती है। इसे निश्चित दिन नहीं, अवधि समझें।`)}
+      </div>
+    </div>
+  );
+}
+
+/** Shown when the verdict rests on one rule with no supporting signification. */
+function WeakVerdictNote({ yesNo, stability, lang }) {
+  const weak = yesNo?.strength === 'weak';
+  const unstable = stability && stability.verdictStable === false;
+  if (!weak && !unstable) return null;
+  return (
+    <div className="mt-2 text-amber-300/80 text-[11px] text-center">
+      {weak && tr(
+        lang,
+        'Weak indication: promised by the direct-motion rule only, the house significations do not confirm it.',
+        'कमकुवत संकेत: फक्त मार्गी गतीच्या नियमाने, भाव कार्यकत्व याला पुष्टी देत नाही.',
+        'कमज़ोर संकेत: केवल मार्गी गति के नियम से, भाव कार्यकत्व इसकी पुष्टि नहीं करता।')}
+      {weak && unstable && ' '}
+      {unstable && tr(
+        lang,
+        `The verdict itself changes if asked ${stability.windowMinutes} minutes earlier or later.`,
+        `प्रश्न ${stability.windowMinutes} मिनिटे आधी किंवा नंतर विचारल्यास निर्णयच बदलतो.`,
+        `प्रश्न ${stability.windowMinutes} मिनट पहले या बाद में पूछने पर निर्णय ही बदल जाता है।`)}
+    </div>
+  );
+}
 
 function pName(key, lang) {
   return PLANET_NAMES[lang]?.[key] || PLANET_NAMES.en[key] || key;
@@ -99,13 +142,14 @@ function HowItWorksTooltip({ lang }) {
   );
 }
 
-export default function KPResultPanel({ result }) {
+export default function KPResultPanel({ result, afterVerdict }) {
   const { lang } = useI18n();
   const [expanded, setExpanded] = useState({});
 
   if (!result || result.mode !== 'kp') return null;
 
-  const { yesNo, subEntry, rulingPlanets, dashaBalance, timing, significators, planets, houses, question, kpQuestionType, eventType } = result;
+  const { yesNo, subEntry, rulingPlanets, dashaBalance, timing, significators, planets, houses, question, kpQuestionType, eventType, stability } = result;
+  const isUnclear = yesNo.verdict === 'UNCLEAR';
   const v = VERDICT_STYLES[yesNo.verdict] || VERDICT_STYLES.NO;
   const borderline = yesNo.borderlineWarning;
   const isYes = yesNo.verdict === 'YES' || yesNo.verdict === 'YES_WITH_DELAY';
@@ -188,6 +232,7 @@ export default function KPResultPanel({ result }) {
             </span>
             <span className="text-white/30 text-xs">{tr(lang, 'KP Horary Verdict', 'केपी होरारी निर्णय', 'केपी होरारी निर्णय')}<HowItWorksTooltip lang={lang} /></span>
           </div>
+          <WeakVerdictNote yesNo={yesNo} stability={stability} lang={lang} />
           {/* Borderline cusp warning */}
           {borderline && (
             <div className="mb-3 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-center">
@@ -233,6 +278,7 @@ export default function KPResultPanel({ result }) {
                 {prediction?.dayName && <span className="text-xl text-white/60 ml-2">({kpText(lang, prediction.dayName)})</span>}
               </div>
               <div className="text-white/40 text-xs mt-2">{confidenceLabel(prediction)}</div>
+              <DateWindowNote stability={stability} lang={lang} />
               {prediction?.confidencePct && (
                 <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
                   <span className={`inline-block px-2 py-0.5 text-xs rounded-full ${
@@ -277,8 +323,12 @@ export default function KPResultPanel({ result }) {
             </span>
             <span className="text-white/30 text-xs">{tr(lang, 'KP Horary Verdict', 'केपी होरारी निर्णय', 'केपी होरारी निर्णय')}<HowItWorksTooltip lang={lang} /></span>
           </div>
-          <div className="text-red-400/70 text-sm text-center">
-            {tr(
+          <div className={`${isUnclear ? 'text-slate-300/80' : 'text-red-400/70'} text-sm text-center`}>
+            {isUnclear ? tr(
+              lang,
+              'The chart does not give a clear yes or no — timing not applicable',
+              'कुंडली स्पष्ट होय किंवा नाही देत नाही — काल निर्धारण लागू नाही',
+              'कुंडली स्पष्ट हाँ या नहीं नहीं देती — समय निर्धारण लागू नहीं') : tr(
               lang,
               'Sub-lord analysis indicates this will not materialize — timing not applicable',
               'उप-स्वामी विश्लेषणानुसार ही घटना घडणार नाही — काल निर्धारण लागू नाही',
@@ -320,6 +370,7 @@ export default function KPResultPanel({ result }) {
               {tr(lang, 'KP Horary Verdict', 'केपी होरारी निर्णय', 'केपी होरारी निर्णय')}
               <HowItWorksTooltip lang={lang} />
             </div>
+            <WeakVerdictNote yesNo={yesNo} stability={stability} lang={lang} />
           </div>
 
           {/* Borderline cusp warning */}
@@ -349,6 +400,7 @@ export default function KPResultPanel({ result }) {
                 {prediction?.dayName && <span className="text-lg text-white/60 ml-2">({kpText(lang, prediction.dayName)})</span>}
               </div>
               <div className="text-white/40 text-xs mt-1">{confidenceLabel(prediction)}</div>
+              <DateWindowNote stability={stability} lang={lang} />
               {prediction?.confidencePct && (
                 <div className="mt-1 flex items-center justify-center gap-2 flex-wrap">
                   <span className={`inline-block px-2 py-0.5 text-xs rounded-full ${
@@ -379,8 +431,12 @@ export default function KPResultPanel({ result }) {
           {/* For NO verdict — show reason */}
           {!isYes && (
             <div className="mt-4 pt-4 border-t border-white/10 text-center">
-              <div className="text-red-400/70 text-xs">
-                {tr(
+              <div className={`${isUnclear ? 'text-slate-300/80' : 'text-red-400/70'} text-xs`}>
+                {isUnclear ? tr(
+                  lang,
+                  'The chart does not give a clear yes or no',
+                  'कुंडली स्पष्ट होय किंवा नाही देत नाही',
+                  'कुंडली स्पष्ट हाँ या नहीं नहीं देती') : tr(
                   lang,
                   'Sub-lord analysis indicates this will not materialize',
                   'उप-स्वामी विश्लेषणानुसार हे घडणार नाही',
@@ -390,6 +446,9 @@ export default function KPResultPanel({ result }) {
           )}
         </div>
       )}
+
+      {/* Other methods sit directly under the verdict */}
+      {afterVerdict}
 
       {/* Speed of Realization indicator */}
       {isYes && timing?.realizationSpeed && (() => {

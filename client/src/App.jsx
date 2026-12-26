@@ -9,6 +9,7 @@ import KundaliChart3D from './components/KundaliChart3D';
 import RulingPlanetsTable from './components/RulingPlanetsTable';
 import CalculationBreakdown from './components/CalculationBreakdown';
 import AnswerDisplay from './components/AnswerDisplay';
+import MethodsPanel from './components/MethodsPanel';
 import KPResultPanel from './components/KPResultPanel';
 import KPReferencePanel from './components/KPReferencePanel';
 import LagnaInfo from './components/LagnaInfo';
@@ -78,7 +79,7 @@ function AppContent() {
     finally { setCitySearching(false); }
   };
 
-  const handleCalculate = async ({ question, options, optionsCount, mode, horaryNumber, questionCategory, kpQuestionType }) => {
+  const handleCalculate = async ({ question, options, optionsCount, mode, horaryNumber, questionCategory, kpQuestionType, arudhaNumber }) => {
     if (!location) {
       setShowLocationInput(true);
       return;
@@ -100,6 +101,10 @@ function AppContent() {
           horaryNumber,
           questionCategory,
           kpQuestionType,
+          arudhaNumber,
+          // Dates and the day lord are worked out for where the user is, not the server
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          tzOffsetMinutes: -new Date().getTimezoneOffset(),
         }),
       });
       const data = await res.json();
@@ -292,7 +297,8 @@ function AppContent() {
             <div className="lg:w-1/2 xl:w-2/5 h-full overflow-y-auto px-4 py-2 space-y-4">
               {result.mode === 'kp' ? (
                 <>
-                  <KPResultPanel result={result} />
+                  <KPResultPanel result={result}
+                    afterVerdict={<MethodsPanel methods={result.methods} tally={result.methodTally} />} />
 
                   <KPReferencePanel />
 

@@ -6,7 +6,45 @@ const app = express();
 const PORT = process.env.PORT || 3002;
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '1mb' }));
+app.set('trust proxy', 'loopback'); // nginx on the same host sets X-Forwarded-For
+app.use(express.json({ limit: '100kb' }));
+
+// ── Rate limits (in memory, per client IP) ─────────────────────────────
+// A KP chart costs about 2 seconds of CPU, and the login must not be guessable.
+function rateLimit({ windowMs, max, message }) {
+  const hits = new Map(); // ip -> [timestamps]
+  const sweep = setInterval(() => {
+    const cutoff = Date.now() - windowMs;
+    for (const [ip, list] of hits) {
+      const kept = list.filter(t => t > cutoff);
+      if (kept.length) hits.set(ip, kept); else hits.delete(ip);
+    }
+  }, windowMs);
+  sweep.unref();
+
+  return (req, res, next) => {
+    if (req.method === 'OPTIONS') return next();
+    const ip = req.ip || 'unknown';
+    const now = Date.now();
+    const list = (hits.get(ip) || []).filter(t => t > now - windowMs);
+    if (list.length >= max) {
+      res.setHeader('Retry-After', Math.ceil((list[0] + windowMs - now) / 1000));
+      return res.status(429).json({ error: message });
+    }
+    list.push(now);
+    hits.set(ip, list);
+    next();
+  };
+}
+
+app.use('/api/calculate', rateLimit({
+  windowMs: 60 * 1000, max: 12,
+  message: 'Too many questions in a short time. Please wait a minute and try again.',
+}));
+app.use('/api/admin/login', rateLimit({
+  windowMs: 15 * 60 * 1000, max: 8,
+  message: 'Too many login attempts. Please try again in 15 minutes.',
+}));
 
 const routes = {
   '/api/calculate': '../api/calculate',

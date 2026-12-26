@@ -309,6 +309,7 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
     tr(lang, 'No', 'नाही', 'नहीं'),
   ]);
   const [horaryNumber, setHoraryNumber] = useState('');
+  const [arudhaNumber, setArudhaNumber] = useState('');
   const [questionCategory, setQuestionCategory] = useState('');
   const [kpQuestionType, setKpQuestionType] = useState('yesno');
   const [autoDetected, setAutoDetected] = useState(false);
@@ -365,7 +366,9 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
     if (mode === 'kp') {
       const num = parseInt(horaryNumber);
       if (!num || num < 1 || num > 249) return;
-      onCalculate({ question, mode: 'kp', horaryNumber: num, questionCategory, kpQuestionType });
+      const arudha = parseInt(arudhaNumber);
+      onCalculate({ question, mode: 'kp', horaryNumber: num, questionCategory, kpQuestionType,
+        arudhaNumber: arudha >= 1 && arudha <= 108 ? arudha : undefined });
     } else {
       if (!allOptionsFilled) return;
       const filledOptions = options.map((o, i) => o.trim() || `${t('optionPlaceholder')} ${i + 1}`);
@@ -460,6 +463,24 @@ export default function QuestionForm({ onCalculate, isLoading, initialMode, onMo
                   'Ask the querist to think of any number between 1 and 249',
                   'जातकाला 1 ते 249 मधील कोणताही क्रमांक सांगायला सांगा',
                   'जातक से 1 से 249 के बीच कोई भी संख्या सोचने को कहें')}
+              </div>
+            </div>
+            <div className="flex gap-3 items-center mt-3">
+              <input
+                type="number"
+                min="1"
+                max="108"
+                value={arudhaNumber}
+                onChange={(e) => setArudhaNumber(e.target.value)}
+                placeholder="1-108"
+                aria-label={tr(lang, 'Second number, 1 to 108 (optional)', 'दुसरा क्रमांक, 1 ते 108 (ऐच्छिक)', 'दूसरी संख्या, 1 से 108 (वैकल्पिक)')}
+                className="w-32 bg-white/5 border border-white/15 rounded-lg p-3 text-white text-center text-lg font-bold placeholder-white/30 focus:border-purple-400/60 focus:outline-none"
+              />
+              <div className="text-white/40 text-xs leading-tight">
+                {tr(lang,
+                  'Optional: a second number, 1 to 108, for the Arudha method',
+                  'ऐच्छिक: आरूढ पद्धतीसाठी 1 ते 108 मधील दुसरा क्रमांक',
+                  'वैकल्पिक: आरूढ़ पद्धति के लिए 1 से 108 के बीच दूसरी संख्या')}
               </div>
             </div>
           </div>

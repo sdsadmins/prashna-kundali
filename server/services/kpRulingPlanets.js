@@ -20,12 +20,15 @@ const { getSubByDegree } = require('../data/kpSubTable');
  *
  * @param {number} ascendant - Sidereal ascendant degree
  * @param {Object} planets - Planet positions (need moon.longitude at minimum)
- * @param {Date} date - Judgment date/time (for day lord)
+ * @param {Date} date - Judgment date/time
+ * @param {number} [dayIndex] - Vedic weekday 0=Sunday (from getVedicDay)
  * @returns {Object} Ruling planets with details
  */
-function calculateKPRulingPlanets(ascendant, planets, date) {
+function calculateKPRulingPlanets(ascendant, planets, date, dayIndex) {
   const moonDeg = planets.moon.longitude;
-  const dayOfWeek = date.getDay(); // 0=Sunday
+  // Vedic weekday (sunrise to sunrise) is passed in by the caller. The server-clock
+  // fallback is only for callers that have no location.
+  const dayOfWeek = Number.isInteger(dayIndex) ? dayIndex : date.getDay(); // 0=Sunday
 
   // 5 components
   const dayLord = DAY_LORDS[dayOfWeek].lord;

@@ -16,7 +16,8 @@
  *    - Const lord in favorable house → YES
  *    - Const lord in unfavorable house → NO
  *    - Const lord neutral → use 4-level signification scoring (A>B>C>D)
- * 5. Default → YES (book leans YES when both direct and neutral)
+ * 5. Both neutral → YES by the book's direct-motion rule; marked WEAK when the
+ *    significations do not confirm it
  *
  * The signification scoring (A>B>C>D levels) is used for:
  *    - Rescuing unfavorable sub-lord positions via constellation lord
@@ -294,16 +295,29 @@ function analyzeYesNo(questionCategory, houses, planets, significators) {
       constellationLord, subScore, constScore, reasoning, houseMapping);
   }
 
-  // Layer 5: Default → YES
-  reasoning.push('VERDICT: ' + delay + ' — event promised (direct motion, no clear denial)');
+  // Layer 5: Nothing occupies a deciding house.
+  // Book rule (KP Reader VI, Ex.16: "Venus in direct motion, in constellation of Moon
+  // (never retrograde) → YES"): a direct sub-lord in the constellation of a direct
+  // planet promises the event. That is the book's verdict, but when the
+  // significations do not back it up it rests on the direct-motion rule alone,
+  // so it is reported as a WEAK yes rather than a plain one.
+  const backed = totalFav > 0 && totalFav >= totalUnfav;
+  reasoning.push('VERDICT: ' + delay + (backed
+    ? ' — event promised (direct motion, significations favorable: fav=' + totalFav + ' unfav=' + totalUnfav + ')'
+    : ' — event promised by the direct-motion rule only; significations do not confirm (fav=' +
+      totalFav + ' unfav=' + totalUnfav + ') — WEAK'));
   return mkResult(delay, primaryCusp, cuspDegree, subLord, subLordDeg, subLordNak,
-    constellationLord, subScore, constScore, reasoning, houseMapping);
+    constellationLord, subScore, constScore, reasoning, houseMapping,
+    backed ? 'normal' : 'weak', 'direct-motion-rule');
 }
 
 function mkResult(verdict, primaryCusp, cuspDegree, subLord, subLordDeg, subLordNak,
-  constellationLord, subScore, constScore, reasoning, houseMapping) {
+  constellationLord, subScore, constScore, reasoning, houseMapping, strength = 'normal', basis = 'house-position') {
   const result = {
     verdict,
+    // 'weak' = the verdict rests on a single rule with no supporting signification
+    strength,
+    basis,
     primaryCusp,
     cuspDegree,
     subLord,

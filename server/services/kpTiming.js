@@ -411,7 +411,7 @@ function findDirectStationDate(planetName, startJd, maxDays = 365) {
       const directJd = Math.ceil(hi); // Round up to next day
       return {
         jd: hi,
-        date: julianDayToDate(directJd).toISOString().split('T')[0],
+        date: localDateStr(julianDayToDate(directJd)),
       };
     }
     prevJd = testJd;
@@ -439,7 +439,7 @@ function findFastPlanetTransits(planetName, startJd, targetPositions, maxDays = 
     const pos = calcPlanetPosition(testJd, planetName);
     const match = isInRanges(pos.longitude, targetPositions);
     if (match) {
-      const dateStr = julianDayToDate(testJd).toISOString().split('T')[0];
+      const dateStr = localDateStr(julianDayToDate(testJd));
       if (!seenDates.has(dateStr)) {
         seenDates.add(dateStr);
         results.push({
@@ -465,19 +465,21 @@ function findFastPlanetTransits(planetName, startJd, targetPositions, maxDays = 
 }
 
 /**
- * Find the time on a given date when a sidereal degree rises on the ascendant.
- * Uses the ascendant formula with iterative search across the day.
+ * Find the time on a given local date when a sidereal degree rises on the ascendant.
+ * The scan covers the asker's local calendar day (local midnight to midnight).
  *
  * @param {number} targetDegSidereal - The sidereal degree to watch for
- * @param {string} dateStr - The date (YYYY-MM-DD)
+ * @param {string} dateStr - Local calendar date (YYYY-MM-DD)
  * @param {number} latitude - Observer latitude
  * @param {number} longitude - Observer longitude
- * @returns {{ time: string, utcHours: number }} or null
+ * @param {number} offsetMinutes - Asker's UTC offset on that date (minutes east)
+ * @returns {{ localTime, utcTime, utcOffsetMinutes, utcHours }} or null
  */
-function findLagnaRisingTime(targetDegSidereal, dateStr, latitude, longitude) {
-  if (!latitude || !longitude) return null;
+function findLagnaRisingTime(targetDegSidereal, dateStr, latitude, longitude, offsetMinutes = 0) {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
 
-  const baseDate = new Date(dateStr + 'T00:00:00Z');
+  // Local midnight expressed in UTC
+  const baseDate = new Date(new Date(dateStr + 'T00:00:00Z').getTime() - offsetMinutes * 60000);
   const baseJd = dateToJulianDay(baseDate);
   const ayanamsa = getAyanamsa(baseJd);
 
@@ -521,20 +523,18 @@ function findLagnaRisingTime(targetDegSidereal, dateStr, latitude, longitude) {
 
   if (!crossingJd) return null;
 
-  // Convert JD to UTC hours
-  const utcHours = (crossingJd - baseJd) * 24;
-  const hours = Math.floor(utcHours);
-  const minutes = Math.round((utcHours - hours) * 60);
-
-  // Convert to IST (UTC+5:30) for display
-  const istHours = utcHours + 5.5;
-  const istH = Math.floor(((istHours % 24) + 24) % 24);
-  const istM = Math.round((istHours - Math.floor(istHours)) * 60);
+  const hhmm = (totalMinutes) => {
+    const m = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  };
+  const localMinutes = (crossingJd - baseJd) * 1440;      // minutes after local midnight
+  const utcMinutes = localMinutes - offsetMinutes;
 
   return {
-    utcTime: `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} UTC`,
-    istTime: `${String(istH).padStart(2, '0')}:${String(istM % 60).padStart(2, '0')} IST`,
-    utcHours,
+    localTime: hhmm(localMinutes),
+    utcTime: hhmm(utcMinutes) + ' UTC',
+    utcOffsetMinutes: offsetMinutes,
+    utcHours: utcMinutes / 60,
   };
 }
 
@@ -550,7 +550,16 @@ function julianDayToDate(jd) {
  * Get day-of-week index (0=Sunday) from Julian Day
  */
 function jdToDayOfWeek(jd) {
-  return Math.floor(jd + 1.5) % 7;
+  return Math.floor(jd + 1.5 + TZ_OFFSET_MS / 86400000) % 7;
+}
+
+// UTC offset of the person asking, set at the start of calculateEventTiming().
+// Calendar dates and weekdays in the prediction are theirs, not the server's.
+let TZ_OFFSET_MS = 0;
+
+/** Calendar date (YYYY-MM-DD) of an instant in the asker's timezone. */
+function localDateStr(dateObj) {
+  return new Date(dateObj.getTime() + TZ_OFFSET_MS).toISOString().split('T')[0];
 }
 
 /**
@@ -586,7 +595,7 @@ function findSunTransit(startJd, targetPositions, maxDays = 1095) {
       foundRanges.add(match.number);
       const date = julianDayToDate(jd);
       results.push({
-        date: date.toISOString().split('T')[0],
+        date: localDateStr(date),
         dateObj: date,
         jd,
         degree: deg,
@@ -619,7 +628,7 @@ function findSunTransit(startJd, targetPositions, maxDays = 1095) {
       if (match) {
         const wholeJd = Math.round(jd);
         const date = julianDayToDate(wholeJd);
-        const dateStr = date.toISOString().split('T')[0];
+        const dateStr = localDateStr(date);
         if (!foundDates.has(dateStr)) {
           foundDates.add(dateStr);
           results.push({
@@ -664,7 +673,7 @@ function findMoonTransitDates(startJd, endJd, targetPositions, relaxedPositions,
     const pos = calcPlanetPosition(jd, 'moon');
     const deg = pos.longitude;
     const dayOfWeek = jdToDayOfWeek(jd);
-    const dateStr = julianDayToDate(jd).toISOString().split('T')[0];
+    const dateStr = localDateStr(julianDayToDate(jd));
 
     if (seenDates.has(dateStr)) continue;
 
@@ -789,8 +798,8 @@ function findDashaTiming(dashaBalance, significators, questionCategory, judgment
             if (isFruitfulSignificator(anthra.lord)) anthraScore += 3;
 
             results.push({
-              date: new Date(Math.max(aStart, now)).toISOString().split('T')[0],
-              endDate: new Date(aEnd).toISOString().split('T')[0],
+              date: localDateStr(new Date(Math.max(aStart, now))),
+              endDate: localDateStr(new Date(aEnd)),
               mahaDasha: mahaLord,
               bhukti: bhukti.lord,
               anthra: anthra.lord,
@@ -806,8 +815,8 @@ function findDashaTiming(dashaBalance, significators, questionCategory, judgment
       // Bhukti-level match as fallback
       if (results.length === 0) {
         results.push({
-          date: new Date(periodStart).toISOString().split('T')[0],
-          endDate: bhukti.endDate.split('T')[0],
+          date: localDateStr(new Date(periodStart)),
+          endDate: localDateStr(new Date(bhukti.endDate)),
           mahaDasha: mahaLord,
           bhukti: bhukti.lord,
           anthra: null,
@@ -901,8 +910,8 @@ function findRulingPlanetDashaPeriods(dashaBalance, rulingPlanets, judgmentDate,
 
         const score = matchCount === 3 ? 15 : 10;
         results.push({
-          date: new Date(Math.max(aStart, now)).toISOString().split('T')[0],
-          endDate: new Date(aEnd).toISOString().split('T')[0],
+          date: localDateStr(new Date(Math.max(aStart, now))),
+          endDate: localDateStr(new Date(aEnd)),
           mahaDasha: mahaLord,
           bhukti: bhukti.lord,
           anthra: anthra.lord,
@@ -994,8 +1003,8 @@ function findFruitfulDashaPeriods(dashaBalance, significators, questionCategory,
         if (fruitfulCount === 3) score += 20;
 
         results.push({
-          date: new Date(Math.max(aStart, now)).toISOString().split('T')[0],
-          endDate: new Date(aEnd).toISOString().split('T')[0],
+          date: localDateStr(new Date(Math.max(aStart, now))),
+          endDate: localDateStr(new Date(aEnd)),
           mahaDasha: mahaLord,
           bhukti: bhukti.lord,
           anthra: anthra.lord,
@@ -1169,7 +1178,7 @@ function findSlowPlanetTransit(planetName, startJd, targetPositions, stepDays, m
     if (match) {
       const date = julianDayToDate(jd);
       return {
-        date: date.toISOString().split('T')[0],
+        date: localDateStr(date),
         degree: deg,
         targetRange: match,
       };
@@ -1290,8 +1299,8 @@ function dashaFirstSelection(params) {
           mahaDasha: maha,
           bhukti: bhukti.lord,
           anthra: anthra.lord,
-          date: new Date(Math.max(aStart, now)).toISOString().split('T')[0],
-          endDate: new Date(aEnd).toISOString().split('T')[0],
+          date: localDateStr(new Date(Math.max(aStart, now))),
+          endDate: localDateStr(new Date(aEnd)),
         });
       }
     }
@@ -1520,10 +1529,14 @@ function dashaFirstSelection(params) {
  * @param {Date} judgmentDate - Date/time of judgment
  * @param {number[]} houses - House cusp degrees
  * @param {Object} dashaBalance - From calculateDashaBalance()
+ * @param {Object} [options] - { tzOffsetMinutes, timeZone } of the person asking
  * @returns {Object} Timing predictions
  */
-function calculateEventTiming(rulingPlanets, significators, planets, questionCategory, judgmentDate, houses, dashaBalance, rejectedPlanets, latitude, longitude) {
+function calculateEventTiming(rulingPlanets, significators, planets, questionCategory, judgmentDate, houses, dashaBalance, rejectedPlanets, latitude, longitude, options = {}) {
   const jd = dateToJulianDay(judgmentDate);
+  // Asker's UTC offset (minutes east). Default 0 keeps dates in UTC for callers without a place.
+  const tzOffsetMinutes = Number.isFinite(options.tzOffsetMinutes) ? options.tzOffsetMinutes : 0;
+  TZ_OFFSET_MS = tzOffsetMinutes * 60000;
 
   // Step 0: Classify speed of realization from 11th cusp
   const realizationSpeed = classifyRealizationSpeed(houses);
@@ -1634,7 +1647,7 @@ function calculateEventTiming(rulingPlanets, significators, planets, questionCat
         if (match) {
           const wholeJd = Math.round(d);
           const date = julianDayToDate(wholeJd);
-          const dateStr = date.toISOString().split('T')[0];
+          const dateStr = localDateStr(date);
           if (!extendedFoundDates.has(dateStr)) {
             extendedFoundDates.add(dateStr);
             const st = { date: dateStr, dateObj: date, jd: wholeJd, degree: pos.longitude, targetRange: match, dayOfWeek: jdToDayOfWeek(wholeJd) };
@@ -1692,7 +1705,7 @@ function calculateEventTiming(rulingPlanets, significators, planets, questionCat
             if (mrJd >= pStartJd && mrJd <= pEndJd) {
               starOnlyIntersections.push({
                 date: mr.date,
-                sunTransitDate: julianDayToDate(testJd).toISOString().split('T')[0],
+                sunTransitDate: localDateStr(julianDayToDate(testJd)),
                 period,
                 moonMatch: { date: mr.date, dayName: mr.dayName, matchType: mr.matchType },
                 score: (period.score || 5) + (mr.matchType === 'strict' ? 8 : 4),
@@ -2272,13 +2285,17 @@ function calculateEventTiming(rulingPlanets, significators, planets, questionCat
 
     // Lagna transit: find the time when the predicted degree rises on the ascendant
     let predictedTime = null;
-    if (latitude && longitude) {
+    if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
       const bestTdiForLagna = transitDashaIntersections.find(t => t.date === best.date) ||
         transitDashaIntersections.find(t => t.sunTransitTarget);
       const targetRange = bestTdiForLagna?.sunTransitTarget || sunTransit?.targetRange;
       if (targetRange) {
         const midDeg = (targetRange.startDeg + targetRange.endDeg) / 2;
-        predictedTime = findLagnaRisingTime(midDeg, best.date, latitude, longitude);
+        // Offset on the predicted date itself (daylight saving may differ from today)
+        const { offsetFromTimeZone } = require('./localTime');
+        const zoneOffset = offsetFromTimeZone(options.timeZone, new Date(best.date + 'T12:00:00Z'));
+        predictedTime = findLagnaRisingTime(midDeg, best.date, latitude, longitude,
+          zoneOffset !== null ? zoneOffset : tzOffsetMinutes);
       }
     }
 

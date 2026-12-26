@@ -7,6 +7,7 @@ const { hiOf } = require('../server/data/hiNames');
 const { getSignFromDegree, getNakshatraFromDegree } = require('../server/services/nakshatra');
 const { saveCalculation, initDb } = require('../server/services/db');
 const { calculateKPHorary } = require('../server/services/kpHorary');
+const { runAllMethods, tally } = require('../server/services/methods');
 
 module.exports = async (req, res) => {
   // CORS
@@ -23,10 +24,19 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { latitude, longitude, optionsCount, question, options, mode, horaryNumber, questionCategory, kpQuestionType } = req.body;
+    const { optionsCount, question, options, mode, horaryNumber, questionCategory, kpQuestionType, timeZone, tzOffsetMinutes, arudhaNumber } = req.body || {};
 
-    if (!latitude || !longitude) {
-      return res.status(400).json({ error: 'Latitude and longitude are required' });
+    // 0 is a valid latitude/longitude, so test for real numbers in range (not truthiness)
+    const rawLat = req.body ? req.body.latitude : undefined;
+    const rawLon = req.body ? req.body.longitude : undefined;
+    const latitude = (rawLat === null || rawLat === '' || rawLat === undefined) ? NaN : Number(rawLat);
+    const longitude = (rawLon === null || rawLon === '' || rawLon === undefined) ? NaN : Number(rawLon);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+        Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+      return res.status(400).json({ error: 'Valid latitude and longitude are required' });
+    }
+    if (question !== undefined && question !== null && (typeof question !== 'string' || question.length > 2000)) {
+      return res.status(400).json({ error: 'Question is too long' });
     }
     // ── KP Horary mode ──────────────────────────────────────
     if (mode === 'kp') {
@@ -36,7 +46,18 @@ module.exports = async (req, res) => {
       }
       const category = questionCategory || 'general';
       const now = new Date();
-      const kpResult = calculateKPHorary(num, now, parseFloat(latitude), parseFloat(longitude), category);
+      const kpResult = calculateKPHorary(num, now, latitude, longitude, category,
+        { timeZone, tzOffsetMinutes, stability: true });
+      // The other methods, each in the same shape. A failure here never blocks the KP answer.
+      let methods = [];
+      try {
+        methods = runAllMethods({
+          date: now, latitude, longitude, questionCategory: category,
+          kpHorary: kpResult, arudhaNumber, timeZone, tzOffsetMinutes,
+        });
+      } catch (methodError) {
+        console.error('Methods error:', methodError.message);
+      }
       const responseData = {
         success: true,
         mode: 'kp',
@@ -46,6 +67,8 @@ module.exports = async (req, res) => {
         questionCategory: category,
         kpQuestionType: kpQuestionType || 'yesno',
         ...kpResult,
+        methods,
+        methodTally: tally(methods),
       };
       // Save to DB before responding (Vercel kills background work after res.end())
       // Aggressively strip debug/display-only fields to keep DB payload small (~5KB)
@@ -87,17 +110,18 @@ module.exports = async (req, res) => {
     }
 
     // ── Ank Shastra mode (default) ──────────────────────────
-    if (!optionsCount || optionsCount < 2) {
-      return res.status(400).json({ error: 'At least 2 options are required' });
+    const optCount = parseInt(optionsCount);
+    if (!optCount || optCount < 2 || optCount > 50) {
+      return res.status(400).json({ error: 'Between 2 and 50 options are required' });
     }
 
     const now = new Date();
-    const chartData = calculateChart(now, parseFloat(latitude), parseFloat(longitude));
+    const chartData = calculateChart(now, latitude, longitude);
     const { rulingPlanets, details } = calculateRulingPlanets(chartData);
-    const calculation = calculateAnswer(rulingPlanets, parseInt(optionsCount));
+    const calculation = calculateAnswer(rulingPlanets, optCount);
 
     // Calculate when lagna will change
-    const lagnaChangeTiming = calculateLagnaChangeTiming(now, parseFloat(latitude), parseFloat(longitude));
+    const lagnaChangeTiming = calculateLagnaChangeTiming(now, latitude, longitude);
 
     // Build planet positions for chart display
     const planetHouses = {};
